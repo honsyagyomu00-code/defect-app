@@ -275,6 +275,50 @@ html.keyboard-open #edit[data-input-mode=text] .editBody{overflow:auto;min-heigh
 }
 @media(max-width:540px){#menu .propertyFields{grid-template-columns:minmax(0,1fr)}}
 @media print{#reports{display:block!important}#reportPreview,#shareDialog{display:none!important}html,body{overflow:visible!important;height:auto!important}}
+/* v12.7: hardware-independent numeric / Latin pads, native Japanese only by explicit choice */
+#edit[data-input-mode=abc] .editBody,#edit[data-input-mode=number] .editBody{grid-template-columns:1fr;grid-template-rows:minmax(38px,.8fr) minmax(0,3fr);gap:4px;overflow:hidden}
+#edit[data-input-mode=abc] .equipmentRow,#edit[data-input-mode=abc] .resultHeading,#edit[data-input-mode=number] .equipmentRow,#edit[data-input-mode=number] .resultHeading{display:none}
+#edit[data-input-mode=abc] #commentPreview,#edit[data-input-mode=number] #commentPreview{min-height:32px;max-height:none;padding:4px 7px}
+#edit[data-input-mode=abc] .editHead,#edit[data-input-mode=number] .editHead{display:none}
+#abcKeys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+#abcKeys button{min-width:0;min-height:32px;padding:2px;font-size:16px}
+#abcControls{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-bottom:4px}
+#abcControls button{min-height:32px;padding:3px;font-size:13px}
+#abcBtn,#jpBtn{background:#e7f2ff;color:#154b7f}
+#numberDone{background:#167447;color:#fff}
+#editActions button{min-height:44px;flex:1;font-size:14px}
+#edit[data-input-mode=abc] #inputTabs button,#edit[data-input-mode=number] #inputTabs button{min-height:34px}
+#edit[data-input-mode=abc] #inputTabs,#edit[data-input-mode=number] #inputTabs{padding:3px}
+#edit[data-input-mode=abc] .inputPanels{overflow:auto}
+#edit[data-input-mode=text] #inputTabs{display:grid!important}
+#edit[data-input-mode=text] #textPanel{display:flex;min-height:0;height:auto}
+#edit[data-input-mode=text] #comment{min-height:75px;height:auto}
+#edit[data-input-mode=text] .editBody{overflow:auto}
+#edit[data-input-mode=text] .wordsCol{overflow:visible}
+#menu .propertyFields{grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1fr)}
+#menu .propertyFields input{width:100%;min-width:0}
+#previewPages .reportMeta,.reportMeta{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:14px;font-size:12pt;margin:0 0 5mm}
+.coverInfo{margin:22mm auto 0;text-align:left;max-width:95%;display:grid;grid-template-columns:28mm minmax(0,1fr);gap:5mm;font-size:13pt}
+.coverInfo dt{font-weight:700}.coverInfo dd{margin:0;overflow-wrap:anywhere;word-break:break-all}
+.defectReportList{table-layout:fixed!important;writing-mode:horizontal-tb!important;width:100%}
+.defectReportList th,.defectReportList td{writing-mode:horizontal-tb!important;white-space:normal!important;word-break:normal;overflow-wrap:anywhere;vertical-align:top}
+.defectReportList th:first-child{width:11%}.defectReportList th:nth-child(2){width:38%}.defectReportList th:last-child{width:51%}
+.defectPhotoCell img{width:100%;height:39mm;object-fit:contain;display:block;margin:1px auto}
+.defectPhotoCell strong{display:block;text-align:center;color:#1754b4}
+.detailEquipment{display:block;font-weight:700;margin-bottom:3px}
+.detailBody{white-space:pre-wrap}
+#previewPages .defectPhotoCell img{height:110px}
+@media(max-height:320px) and (min-width:541px){
+ #edit[data-input-mode=abc] .editBody,#edit[data-input-mode=number] .editBody{grid-template-rows:33px minmax(0,1fr);padding:3px 8px}
+ #edit[data-input-mode=abc] .wordsCol,#edit[data-input-mode=number] .wordsCol{gap:3px}
+ #edit[data-input-mode=abc] #inputTabs button,#edit[data-input-mode=number] #inputTabs button{min-height:31px}
+ #abcKeys button{min-height:30px;font-size:14px}#abcControls{margin-bottom:3px}#abcControls button{min-height:29px;font-size:12px}
+ #editActions{gap:3px;padding:3px 8px}#editActions button{font-size:12px;min-height:40px;padding:3px}
+ #edit[data-input-mode=abc] #abcControls{display:none}
+ #edit[data-input-mode=number] #numberKeys button{min-height:35px}
+}
+@media(max-width:540px){#menu .propertyFields{grid-template-columns:minmax(0,1fr)}}
+@media print{.defectReportList tr{break-inside:avoid}.defectReportList thead{display:table-header-group}.defectReportList{font-size:11pt}.reportMeta{font-size:10pt}.coverInfo{font-size:12pt}}
 </style>
 <div id="turnNotice">iPhoneを横向きにしてください ↻</div>
 <div id="viewport" aria-label="図面編集領域"><svg id="board" viewBox="0 0 1200 850" width="1200" height="850" hidden></svg><div id="empty"><strong>図面を追加して作業を開始</strong><span>図面のPDF・写真・書類スキャンに対応</span><button class="primary" onclick="openMenu()">図面を読み込む</button></div></div>
@@ -289,35 +333,35 @@ html.keyboard-open #edit[data-input-mode=text] .editBody{overflow:auto;min-heigh
 <div class="shapeTools"><button data-sh="circle" aria-label="丸を配置">○</button><button data-sh="square" aria-label="四角を配置">▢</button><button data-sh="dot" aria-label="点を配置">●</button></div>
 <div class="shapeOptions"><button id="colorbtn" onclick="toolDialog.close();openSizes()">色・サイズ</button><button onclick="toolDialog.close()" aria-label="戻る（図形メニューを閉じる）">戻る</button></div>
 </dialog>
-<dialog id="projectDialog"><div class="menuHead"><h3>現場一覧</h3><div class="projectHeadButtons"><button id="showNewProject" class="primary" onclick="toggleNewProject()">＋ 新規現場</button><button id="projectsClose" autofocus onclick="projectDialog.close()">閉じる</button></div></div><div class="projectBody"><p class="subtle">現場ごとに図面・不備・写真を端末に保存します。現場の切替前に保存します。</p><div class="newProjectForm" id="newProjectForm" hidden><label>新しい物件名<input id="newProjectName" placeholder="例：○○小学校" maxlength="120" lang="ja"></label><label>点検日<input id="newProjectDate" type="date"></label><button id="newProjectBtn" class="primary" onclick="createProject()">作成</button></div><p id="projectMessage" role="status"></p><div id="projectList"></div></div></dialog>
+<dialog id="projectDialog"><div class="menuHead"><h3>現場一覧</h3><div class="projectHeadButtons"><button id="showNewProject" class="primary" onclick="toggleNewProject()">＋ 新規現場</button><button id="siteImportBtn" onclick="projectDialog.close();pick('import')">ファイル読込</button><button id="projectsClose" autofocus onclick="projectDialog.close()">閉じる</button></div></div><div class="projectBody"><p class="subtle">現場ごとに図面・不備・写真を端末に保存します。現場の切替前に保存します。</p><div class="newProjectForm" id="newProjectForm" hidden><label>新しい物件名<input id="newProjectName" placeholder="例：○○小学校" maxlength="120" lang="ja"></label><label>点検日<input id="newProjectDate" type="date"></label><button id="newProjectBtn" class="primary" onclick="createProject()">作成</button></div><p id="projectMessage" role="status"></p><div id="projectList"></div></div></dialog>
 <dialog id="defectEditList" class="pcDialog"><div class="pcHead"><h3>不備一覧・図面表示文字の編集</h3><button onclick="defectEditList.close()">取消</button><button class="primary" id="saveDisplayBtn" onclick="saveDisplayEdits()">保存して図面に反映</button></div><div class="pcBody"><p class="subtle">元のコメント・写真は変えません。空欄なら通常コメント、数字だけ入力すると「不備番号1」の形式になります。</p><div class="pcListTools"><button onclick="numberAll()">全件を不備番号に</button><button onclick="numberExisting()">番号表示だけ振り直す</button><button onclick="clearAllDisplays()">全件を元コメント表示に</button><span id="duplicateWarning" role="status"></span></div><table id="displayTable"><thead><tr><th>No.</th><th>棟・図面</th><th>元の設備名・不備詳細</th><th>写真番号</th><th>図面表示文字</th><th>確認</th></tr></thead><tbody id="displayRows"></tbody></table></div></dialog>
 <dialog id="mergeDialog" class="pcDialog"><div class="pcHead"><h3>プロジェクト統合（PC専用）</h3><button id="mergeClose" onclick="closeMerge()">閉じる</button></div><div class="pcBody"><p class="subtle">複数の現場データを棟ごとにまとめます。元ファイルと端末保存は変更しません。写真番号の重複は振り直します。</p><div class="mergeForm"><label>統合後の物件名<input id="mergeName" maxlength="120" placeholder="例：○○浄化センター"></label><label>点検日<input type="date" id="mergeDate"></label><button onclick="$('mergeInput').click()" id="mergePick">＋ JSONを選ぶ（複数可）</button></div><input id="mergeInput" type="file" accept=".json,application/json" multiple hidden><div id="mergeRows"></div><p id="mergeStatus" role="status"></p><button class="primary" id="mergeCommit" disabled onclick="commitMerge()">別の現場として統合</button></div></dialog>
 <dialog id="buildingDialog" class="pcDialog"><div class="pcHead"><h3>棟・図面の順番</h3><button onclick="buildingDialog.close()">取消</button><button class="primary" id="buildingSave" onclick="saveBuildingOrder()">順番を保存</button></div><div class="pcBody"><p class="subtle">棟全体と棟内の図面を並べ替えできます。図面・不備・写真の対応は保持されます。</p><div id="buildingRows"></div></div></dialog>
 <dialog id="customDialog"><h3>図形登録・登録済み図形</h3><div class="menuGrid" id="customItems"></div><div class="bottom"><button onclick="$('customDialog').close();openMenu();pick('custom')">画像を登録</button><button onclick="$('customDialog').close()">閉じる</button></div></dialog><dialog id="pagePicker"><h3>図面一覧</h3><div id="thumbGrid"></div><p><button onclick="$('pagePicker').close()">閉じる</button></p></dialog>
-<dialog id="menu"><div class="menuHead"><h3>作業メニュー <small class="subtle">Ver.12.6</small></h3><button id="menuClose" autofocus onclick="closeMenu()">閉じる</button></div>
+<dialog id="menu"><div class="menuHead"><h3>作業メニュー <small class="subtle">Ver.12.7</small></h3><button id="menuClose" autofocus onclick="closeMenu()">閉じる</button></div>
 <div class="menuBody">
-<section><div class="propertyFields"><div><label for="property">物件名</label><input id="property" placeholder="物件名を入力" inputmode="text" lang="ja" onchange="state.name=this.value;save()"></div><div><label for="projectDate">点検日</label><input type="date" id="projectDate" onchange="changeProjectDate(this.value)"></div></div>
+<section><div class="propertyFields"><div><label for="property">物件名</label><input id="property" placeholder="物件名を入力" inputmode="text" lang="ja" onchange="state.name=this.value;save()"></div><div><label for="assignee">担当</label><input id="assignee" type="text" maxlength="80" placeholder="担当者" onchange="state.assignee=this.value.trim();save()"></div><div><label for="projectDate">点検日</label><input type="date" id="projectDate" onchange="changeProjectDate(this.value)"></div></div>
 <h4>図面の読込</h4><div class="menuGrid"><button onclick="pick('plan')">PDF・画像読込</button><button onclick="scanCamera()">書類スキャン</button><button onclick="planCamera()">カメラ起動</button></div><div class="pcOnly pcTools"><h4>PC編集</h4><div class="menuGrid"><button id="mergeBtn" onclick="showMerge()">プロジェクト統合</button><button onclick="showDefectList()">不備一覧編集</button><button onclick="showBuildingOrder()">棟・図面順</button></div></div></section>
-<section><h4 class="firstTitle">印刷内容（表紙は共通）</h4><div class="checks"><label><input type="checkbox" id="outlist" onchange="outputs()">不備一覧</label><label><input type="checkbox" id="outdrawing" onchange="outputs()">不備図面</label><label><input type="checkbox" id="outphotos" onchange="outputs()">不備写真</label></div><div class="menuGrid"><button class="primary" onclick="prepare('print')">印刷</button><button onclick="manualSave()">端末保存</button><button onclick="pick('custom')">図形画像登録</button></div><h4>データ共有・引継ぎ</h4><div class="handoffButtons"><button onclick="openShareDialog('save')">共有・書出し</button><button onclick="openShareDialog('read')">共有データ読込</button></div><p class="subtle">現場ごとに端末保存。共有・読込は社内Wi-Fiで、物件別点検図面の共有フォルダを選択します。</p></section>
+<section><h4 class="firstTitle">印刷内容（表紙は共通）</h4><div class="checks"><label><input type="checkbox" id="outlist" onchange="outputs()">不備一覧(不備写真)</label><label><input type="checkbox" id="outdrawing" onchange="outputs()">不備図面</label></div><div class="menuGrid"><button class="primary" onclick="prepare('print')">印刷</button><button onclick="manualSave()">端末保存</button><button onclick="pick('custom')">図形画像登録</button></div><h4>データ共有・引継ぎ</h4><div class="handoffButtons"><button onclick="openShareDialog('save')">共有・書出し</button><button onclick="openShareDialog('read')">共有データ読込</button></div><p class="subtle">端末保存は現場ごと。共有は109（写真保存先）、読込は110（物件別点検図面）。社内Wi-Fiで使用します。</p></section>
 </div></dialog>
 <section id="sizes" hidden><div class="sizehead"><strong>色・サイズ</strong><button onclick="closeSizes()">完了</button></div><div id="sizeTarget"></div><div id="colors" role="group" aria-label="図形の色"></div><svg id="sizePreview" viewBox="0 0 320 100" width="100%" height="100"></svg><div class="sizeRow"><label for="sz">図形サイズ <output id="szVal"></output></label><button onclick="stepSize('sz',-1)">−</button><input id="sz" type="range" min="8" max="100" oninput="changeSize('sz',+this.value)"><button onclick="stepSize('sz',1)">＋</button></div><div class="sizeRow"><label for="fs">文字サイズ <output id="fsVal"></output></label><button onclick="stepSize('fs',-1)">−</button><input id="fs" type="range" min="10" max="48" oninput="changeSize('fs',+this.value)"><button onclick="stepSize('fs',1)">＋</button></div><div class="sizeRow"><label for="lw">線の太さ <output id="lwVal"></output></label><button onclick="stepSize('lw',-1)">−</button><input id="lw" type="range" min="1" max="8" oninput="changeSize('lw',+this.value)"><button onclick="stepSize('lw',1)">＋</button></div></section><dialog id="order"><h3>不備の並び順</h3><p>上下ボタンで順番を変更してください。</p><div id="orderRows"></div><div class="orderActions"><button class="primary" onclick="finishReport()">確定して印刷プレビュー</button><button onclick="$('order').close()">取消</button></div></dialog><dialog id="edit"><div class="editHead"><h3>不備入力</h3><span id="editLabel" class="subtle">設備名・不備詳細</span></div>
 <div class="editBody">
 <div class="inputCol">
 <div class="equipmentRow"><label for="equipmentChoice">設備名</label><select id="equipmentChoice" onchange="chooseEquipment()"></select><input id="equipment" placeholder="設備名を直接入力" inputmode="text" lang="ja" hidden></div>
 <div class="resultHeading"><label for="commentPreview">入力結果</label><div class="resultTools"><button type="button" onclick="removeWord()">1語戻す</button><button type="button" onclick="clearComment()">クリア</button></div></div>
-<button type="button" id="commentPreview" aria-label="不備詳細を文字入力" onclick="showInputTab('text')">右側のボタンで入力</button>
+<button type="button" id="commentPreview" aria-label="不備詳細を文字入力" onclick="showInputTab('abc')">右側のボタンで入力</button>
 </div>
 <div class="wordsCol">
-<div id="inputTabs" role="tablist" aria-label="入力切替"><button id="tab-device" data-input="device" role="tab" autofocus onclick="showInputTab('device')">機器</button><button id="tab-number" data-input="number" role="tab" onclick="showInputTab('number')">数字</button><button id="tab-defect" data-input="defect" role="tab" onclick="showInputTab('defect')">不備</button><button id="tab-text" data-input="text" role="tab" onclick="showInputTab('text',true)">文字入力</button></div>
+<div id="inputTabs" role="tablist" aria-label="入力切替"><button id="tab-device" data-input="device" role="tab" autofocus data-key-action="device">機器</button><button id="tab-number" data-input="number" role="tab" data-key-action="number">数字</button><button id="tab-defect" data-input="defect" role="tab" data-key-action="defect">不備</button><button id="tab-text" data-input="text" role="tab" data-key-action="abc">文字入力</button></div>
 <div class="inputPanels">
 <div id="quickWords"><div id="deviceWords" class="wordGroup" role="tabpanel" aria-label="機器名称"></div><div id="defectWords" class="wordGroup" role="tabpanel" aria-label="不備内容" hidden></div></div>
 <div id="numberPanel" role="tabpanel" aria-label="数字入力" hidden><div id="numberKeys" class="wordGroup"></div></div>
-<div id="textPanel" role="tabpanel" aria-label="文字入力" hidden><textarea id="comment" inputmode="text" lang="ja" autocapitalize="off" spellcheck="false" placeholder="ここをタップして日本語・英字を入力（iPhone標準キーボード）" oninput="refreshComment()"></textarea></div>
+<div id="abcPanel" hidden><div id="abcControls"><button type="button" data-key-action="shift">大文字／小文字</button><button type="button" data-key-action="space">空白</button><button type="button" data-key-action="back">⌫</button><button type="button" data-key-action="jp">日本語入力</button></div><div id="abcKeys"></div></div><div id="textPanel" role="tabpanel" aria-label="文字入力" hidden><textarea id="comment" inputmode="none" readonly lang="ja" autocapitalize="off" spellcheck="false" placeholder="ここをタップして日本語・英字を入力（iPhone標準キーボード）" oninput="refreshComment()"></textarea></div>
 </div></div></div>
-<div id="editActions"><button onclick="cancelEdit()">取消</button><button type="button" id="hideKeyboard" onclick="finishTyping()" hidden>入力完了</button><button id="numberDone" type="button" onclick="confirmNumber()" hidden>数字確定</button><button id="shapeOnly" type="button" onclick="saveShapeOnly()">図形のみ</button><button onclick="commit(true)">保存＋写真</button><button class="primary" onclick="commit()">保存</button></div></dialog>
+<div id="editActions"><button onclick="cancelEdit()">取消</button><button type="button" id="hideKeyboard" onclick="finishTyping()" hidden>入力完了</button><button id="numberDone" type="button" data-key-action="confirm" hidden>確定</button><button id="abcBtn" type="button" data-key-action="abc" hidden>ABC</button><button id="jpBtn" type="button" data-key-action="jp" hidden>日本語</button><button id="shiftBtn" type="button" data-key-action="shift" hidden>A/a</button><button id="shapeOnly" type="button" onclick="saveShapeOnly()">図形のみ</button><button onclick="commit(true)">保存＋写真</button><button class="primary" onclick="commit()">保存</button></div></dialog>
 <dialog id="shapeItemMenu"><h3>図形メニュー</h3><div class="shapeTools"><button onclick="changePlacedShape('circle')">○</button><button onclick="changePlacedShape('square')">▢</button><button onclick="changePlacedShape('dot')">●</button></div><div class="menuGrid" style="margin-top:6px"><button onclick="openSelectedComment()">コメント編集</button><button onclick="openSelectedSize()">色・サイズ</button><button onclick="$('shapeItemMenu').close();startAdjust()">位置調整</button><button onclick="$('shapeItemMenu').close();photoFor(selected)">写真撮影・追加</button><button class="danger" onclick="$('shapeItemMenu').close();removeItem()">削除</button><button onclick="$('shapeItemMenu').close()">閉じる</button></div></dialog><dialog id="itemMenu"><h3>不備情報</h3><div class="menuGrid"><button class="primary" onclick="$('itemMenu').close();openEdit(selected)">コメント編集</button><button onclick="$('itemMenu').close();photoFor(selected)">写真撮影・追加</button><button onclick="showItemPhotos()">撮影済み写真</button><button onclick="openSelectedSize()">色・サイズ</button><button class="danger" onclick="$('itemMenu').close();removeItem()">削除</button></div><div class="bottom"><button onclick="$('itemMenu').close()">閉じる</button></div></dialog>
 <dialog id="itemPhotos"><div id="itemPhotoList"></div><button onclick="$('itemPhotos').close()">閉じる</button></dialog><dialog id="scanDialog"><h3>書類スキャン</h3><p id="scanHint">四隅の丸を図面の角に合わせてください。</p><canvas id="scanCanvas"></canvas><button onclick="scanReset()">四隅をリセット</button><button onclick="scanAccept()">補正して追加</button><button onclick="$('scanDialog').close()">取消</button></dialog><input hidden type="file" id="scanFile" accept="image/*" capture="environment"><input hidden type="file" id="file"><input hidden type="file" id="camera" accept="image/*" capture="environment"><dialog id="reportPreview"><div class="previewHeader"><strong>印刷プレビュー</strong><button class="primary" id="doPrint" onclick="printReport()">印刷する</button><button id="pdfSave" onclick="saveReportPdf()">PDF保存</button><button onclick="reportPreview.close()">閉じる</button></div><p id="reportPreviewStatus" role="status">印刷する、またはPDF保存を選択してください。</p><div id="previewPages"></div></dialog>
-<dialog id="shareDialog"><div class="shareHeader"><strong id="shareTitle">共有フォルダ</strong><button onclick="shareDialog.close()">閉じる</button></div><p id="shareStatus" role="status"></p><div id="shareBody"><p>社内Wi-Fiに接続して、写真保存アプリと同じ接続コードで操作します。現在の端末データは残ります。</p><label>写真保存サーバーのURL<input id="lanUrl" type="url" inputmode="url" placeholder="http://192.168.0.151:8766/"></label><button class="primary" id="openFolderBridge" onclick="openFolderBridge()">社内共有フォルダを開く</button><button id="localFileAction" onclick="shareFallback()">ファイルで引継ぎ（予備）</button><p class="subtle">公開アプリから社内サーバーに別画面で接続します。直接連携ができない場合も、ファイルで保存・読込できます。</p></div></dialog>
+<dialog id="shareDialog"><div class="shareHeader"><strong id="shareTitle">共有フォルダ</strong><button onclick="shareDialog.close()">閉じる</button></div><p id="shareStatus" role="status"></p><div id="shareBody"><p>社内Wi-Fiに接続して、写真保存アプリと同じ接続コードで操作します。現在の端末データは残ります。</p><label>写真保存サーバーのURL<input id="lanUrl" type="url" inputmode="url" placeholder="http://192.168.0.151:8766/"></label><button class="primary" id="openFolderBridge" onclick="openFolderBridge()">社内共有フォルダを開く</button><p class="subtle">社内画面で保存先または読込データを選択してください。</p></div></dialog>
 <div id="reports"></div><script>
 const $=id=>document.getElementById(id),board=$('board'),menu=$('menu'),edit=$('edit'),viewport=$('viewport');let state={name:'',plan:'',items:[],custom:[],next:1,w:1200,h:850},prefs={shape:'circle',color:'#c62828',size:24,font:18,line:3},mode='move',selected=null,history=[],db,ready=false;let sizeId=null;let projectId=null,projectDate='',projectBusy=false;const projectDialog=$('projectDialog');const palette=['#c62828','#1754b4','#18733b','#7928a0','#c65b09'];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function cloneState(st){return {...st,pages:(st.pages||[]).map(p=>({...p})),items:(st.items||[]).map(i=>({...i,photos:(i.photos||[]).map(p=>({...p}))})),custom:(st.custom||[]).map(c=>({...c})),outputs:st.outputs?[...st.outputs]:undefined}}
 function snapshot(){history.push(cloneState(state));if(history.length>20)history.shift()}
@@ -412,7 +456,7 @@ function endPointer(e,cancelled){if(!contacts.has(e.pointerId))return;contacts.d
 viewport.addEventListener('pointerup',e=>endPointer(e,false));viewport.addEventListener('pointercancel',e=>endPointer(e,true));
 viewport.addEventListener('lostpointercapture',e=>{if(contacts.has(e.pointerId))endPointer(e,true)});
 viewport.addEventListener('wheel',e=>{if(!state.pages.length)return;e.preventDefault();let r=viewportRect(),ax=(e.clientX-r.left-view.x)/view.z,ay=(e.clientY-r.top-view.y)/view.z;view.z=clamp(view.z*Math.exp(-e.deltaY*.002),Math.max(.025,fitZ*.6),Math.max(5,fitZ));view.x=e.clientX-r.left-ax*view.z;view.y=e.clientY-r.top-ay*view.z;limitView();applyView()},{passive:false});
-function normalize(){if(!state.pages){state.pages=state.plan?[{image:state.plan,w:state.w,h:state.h,name:"図面 1"}]:[];state.page=0;}state.page=Math.max(0,Math.min(state.pages.length-1,state.page||0));for(let i of state.items){if(i.page==null)i.page=0;if(i.place){i.comment=[i.place,i.comment].filter(Boolean).join("\n");i.place="";}i.equipment??="";}}function switchPage(n){normalize();if(n<0||n>=state.pages.length)return;state.page=n;setMode(mode==='adjust'?'adjust':'move');render();fitPlan();save()}
+function normalize(){if(state.outputs?.includes('photos'))state.outputs=[...new Set(state.outputs.map(k=>k==='photos'?'list':k))];if(!state.outputs)state.outputs=['drawing','list'];state.assignee=typeof state.assignee==='string'?state.assignee:'';if(!state.pages){state.pages=state.plan?[{image:state.plan,w:state.w,h:state.h,name:"図面 1"}]:[];state.page=0;}state.page=Math.max(0,Math.min(state.pages.length-1,state.page||0));for(let i of state.items){if(i.page==null)i.page=0;if(i.place){i.comment=[i.place,i.comment].filter(Boolean).join("\n");i.place="";}i.equipment??="";}}function switchPage(n){normalize();if(n<0||n>=state.pages.length)return;state.page=n;setMode(mode==='adjust'?'adjust':'move');render();fitPlan();save()}
 const measureCtx=document.createElement('canvas').getContext('2d');
 function isDefect(i){return !!(i.equipment||i.comment||displayOverride(i)||i.photos?.length)}
 function displayOverride(i){return typeof i.displayText==='string'?i.displayText.trim():''}
@@ -433,7 +477,7 @@ function drawingMarkup(k,showPhoto=true){
  return `<g data-annotation="${i.id}"><line style="display:${lines.length?'inline':'none'}" x1="${i.x}" y1="${i.y}" x2="${i.cx}" y2="${i.cy+h/2}" stroke="${c}" stroke-width="${i.line}"/><g data-id="${i.id}" data-part="shape" transform="translate(${i.x} ${i.y})" stroke="${c}" stroke-width="${i.line}"><circle r="${Math.max(s/2+8,18)}" fill="transparent" stroke="none"/>${shape}</g><g style="display:${lines.length?'inline':'none'}" data-id="${i.id}" data-part="comment" transform="translate(${i.cx} ${i.cy})"><rect width="${w}" height="${h}" fill="white" stroke="${c}" stroke-width="${i.line}"/><text fill="${c}" font-family="system-ui" xml:space="preserve" font-size="${i.font}" x="8" y="${i.font+5}">${lines.map((t,n)=>`<tspan x="8" dy="${n?i.font*1.3:0}" fill="${n<photoLineCount?photoColor:c}"${n<photoLineCount?' font-weight="700" data-photo-label="true"':''}>${esc(t)}</tspan>`).join('')}</text></g></g>`
  }).join('');
 }
-function render(){normalize();let pg=state.pages[state.page];if(pg){state.plan=pg.image;state.w=pg.w;state.h=pg.h;}pageUI();$('pageSwipe').title=pg?pageLabel(pg,state.page):'';board.setAttribute('viewBox',`0 0 ${state.w} ${state.h}`);board.setAttribute('width',state.w);board.setAttribute('height',state.h);board.innerHTML=drawingMarkup(state.page,true);$('property').value=state.name;$('projectDate').value=projectDate||jstDate();for(let k of ['drawing','photos','list'])$('out'+k).checked=(state.outputs||['drawing','list','photos']).includes(k);syncSizes();toolbar();applyView()}
+function render(){normalize();let pg=state.pages[state.page];if(pg){state.plan=pg.image;state.w=pg.w;state.h=pg.h;}pageUI();$('pageSwipe').title=pg?pageLabel(pg,state.page):'';board.setAttribute('viewBox',`0 0 ${state.w} ${state.h}`);board.setAttribute('width',state.w);board.setAttribute('height',state.h);board.innerHTML=drawingMarkup(state.page,true);$('property').value=state.name;$('projectDate').value=projectDate||jstDate();$('assignee').value=state.assignee||'';for(let k of ['drawing','list'])$('out'+k).checked=(state.outputs||['drawing','list']).includes(k);syncSizes();toolbar();applyView()}
 let sizeSessionChanged=false;
 function sizeItem(){return state.items.find(i=>i.id===sizeId&&i.page===state.page)}
 function openSizes(id=null){setMode('move');sizeId=id;sizeSessionChanged=false;$('sizes').hidden=false;document.body.classList.add('sizing');syncSizes()}
@@ -522,15 +566,47 @@ function openEdit(id){let i=state.items.find(x=>x.id===id);if(i)editDraft(i,fals
 function chooseEquipment(){let v=$('equipmentChoice').value;if(v==='その他（手入力）'){$('equipment').hidden=false;$('equipment').value='';$('equipment').focus()}else{$('equipment').hidden=true;$('equipment').value=v}}
 let inputTab='device',numberLead=true,beforeNumber='defect';
 function refreshComment(){const t=$('comment').value,p=$('commentPreview');p.textContent=t||'右側のボタンで入力／ここをタップして文字入力';p.classList.toggle('empty',!t);p.scrollTop=p.scrollHeight}
+let upperABC=true;
 function showInputTab(key,type=false){
- if(key==='number'||key==='device'||key==='defect'){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))a.blur()}
- $('comment').setAttribute('inputmode','text');
- if(key!=='text'&&document.activeElement===$('comment'))document.activeElement.blur();
- if(key==='number'&&inputTab!=='number'){numberLead=true;beforeNumber=(inputTab==='device'||inputTab==='defect')?inputTab:'defect'}inputTab=key;edit.dataset.inputMode=key;$('numberDone').hidden=key!=='number';$('hideKeyboard').hidden=key!=='text';
- for(const b of document.querySelectorAll('[data-input]')){const a=b.dataset.input===key;b.setAttribute('aria-selected',String(a));b.classList.toggle('active',a)}
- $('quickWords').hidden=key!=='device'&&key!=='defect';$('deviceWords').hidden=key!=='device';$('defectWords').hidden=key!=='defect';$('numberPanel').hidden=key!=='number';$('textPanel').hidden=key!=='text';edit.querySelector('.inputPanels').scrollTop=0;
- if(key==='text'&&type){let t=$('comment');t.inputMode='text';t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)}
+ const t=$('comment'),focus=document.activeElement;
+ if(focus&&/^(INPUT|TEXTAREA|SELECT)$/.test(focus.tagName))focus.blur();
+ t.readOnly=key!=='text';t.setAttribute('inputmode',key==='text'?'text':'none');
+ if(key==='number'&&inputTab!=='number'){numberLead=true;beforeNumber=(inputTab==='device'||inputTab==='defect')?inputTab:'defect'}
+ inputTab=key;edit.dataset.inputMode=key;
+ $('numberDone').hidden=key!=='number'&&key!=='abc';
+ $('abcBtn').hidden=key!=='number';$('jpBtn').hidden=key!=='number'&&key!=='abc';$('shiftBtn').hidden=key!=='abc';
+ $('hideKeyboard').hidden=key!=='text';
+ // A separate text input means the native number keyboard never appears.
+ for(const b of document.querySelectorAll('[data-input]')){const a=b.dataset.input===(key==='abc'||key==='text'?'text':key);b.setAttribute('aria-selected',String(a));b.classList.toggle('active',a)}
+ $('quickWords').hidden=key!=='device'&&key!=='defect';$('deviceWords').hidden=key!=='device';$('defectWords').hidden=key!=='defect';$('numberPanel').hidden=key!=='number';$('textPanel').hidden=key!=='text';$('abcPanel').hidden=key!=='abc';
+ edit.querySelector('.inputPanels').scrollTop=0;
+ if(key==='text'&&type){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch{}}
+ refreshComment();
 }
+function abcKey(k){const t=$('comment');if(k==='⌫')t.value=Array.from(t.value).slice(0,-1).join('');else if(k==='空白')t.value+=' ';else t.value+=k;refreshComment()}
+function drawABC(){let a=$('abcKeys');a.replaceChildren();for(let k of 'QWERTYUIOPASDFGHJKLZXCVBNM'.split('').concat(['-','.','空白','⌫','/'])){let b=document.createElement('button');b.type='button';b.dataset.keyAction='letter';b.dataset.keyValue=upperABC?k:k.toLowerCase();b.textContent=b.dataset.keyValue;a.append(b)}}
+function initKeyboard(){
+ drawABC();let started=null,last=null;
+ function activate(b){const k=b.dataset.keyAction,v=b.dataset.keyValue;switch(k){
+  case 'device':case 'number':case 'defect':case 'abc':showInputTab(k);break;
+  case 'jp':showInputTab('text',true);break;
+  case 'confirm':confirmNumber();break;
+  case 'numberKey':appendNumber(v);break;
+  case 'deviceWord':appendWord(v);showInputTab('number');break;
+  case 'defectWord':appendWord(v);break;
+  case 'letter':abcKey(v);break;
+  case 'space':abcKey('空白');break;
+  case 'back':abcKey('⌫');break;
+  case 'shift':upperABC=!upperABC;drawABC();break;
+ }}
+ // Numeric and ABC controls use touch release on iPhone, plus regular click on desktop.
+ // No dependence on software keyboard focus or a delayed synthesized click.
+ edit.addEventListener('touchstart',e=>{let b=e.target.closest('[data-key-action]');if(b&&e.touches.length===1)started={b,x:e.touches[0].clientX,y:e.touches[0].clientY};else started=null},{passive:true,capture:true});
+ edit.addEventListener('touchcancel',()=>started=null,{capture:true});
+ edit.addEventListener('touchend',e=>{let b=e.target.closest('[data-key-action]'),t=e.changedTouches[0];if(!b||!started||started.b!==b||!t||Math.hypot(t.clientX-started.x,t.clientY-started.y)>14){started=null;return}started=null;if(e.cancelable)e.preventDefault();last={at:performance.now(),b};activate(b)},{passive:false,capture:true});
+ edit.addEventListener('click',e=>{let b=e.target.closest('[data-key-action]');if(!b)return;e.preventDefault();e.stopPropagation();if(last&&last.b===b&&performance.now()-last.at<500&&e.detail>0)return;activate(b)},{capture:true});
+}
+
 function reliableTap(button,action){
  let contact=null,delayed=null,lastFallback=0;
  function clear(){if(delayed){clearTimeout(delayed);delayed=null}contact=null}
@@ -543,9 +619,8 @@ function reliableTap(button,action){
  button.addEventListener('click',e=>{clear();if(performance.now()-lastFallback<500&&lastFallback){e.preventDefault();e.stopImmediatePropagation();return}if(!button.disabled)action()});
 }
 reliableTap($('undoBtn'),()=>undo());
-$('numberDone').addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();confirmNumber()},{passive:false});
 
-function confirmNumber(){if(inputTab!=='number')return;showInputTab('defect');$('tab-defect').focus({preventScroll:true});refreshComment()}
+function confirmNumber(){showInputTab('defect');refreshComment()}
 function appendWord(w){let t=$('comment');t.value=(t.value.trimEnd()?t.value.trimEnd()+' ':'')+w;refreshComment()}
 function appendNumber(k){let t=$('comment');if(k==='⌫'){t.value=Array.from(t.value).slice(0,-1).join('');refreshComment();return}if(k==='空白'){t.value=t.value.trimEnd()+' ';numberLead=false;refreshComment();return}
  if(numberLead){if(t.value&&!/[\s\d.\-]$/.test(t.value))t.value+=' ';numberLead=false}if(/^\d$/.test(k)&&/[本個台階号]$/.test(t.value))t.value+=' ';t.value+=k;refreshComment()}
@@ -609,21 +684,36 @@ async function exportData(useShare=false){
  if(menu.open)state.name=$('property').value.trim();normalize();void save();
  await shareProject(recordFor(projectId||makeId(),state,prefs,projectDate||jstDate()),useShare);
 }
-let planShot=false;function planCamera(){if(!ready)return;planShot=true;photoTarget=null;$('camera').value='';$('camera').click()}async function pdfImage(f){$('status').textContent='PDF読込中…';let lib;try{lib=await import('./pdfjs/pdf.min.mjs')}catch(e){throw Error('PDF読込用のpdfjsフォルダがありません。ZIPの中身を全て配置してください。')}lib.GlobalWorkerOptions.workerSrc='./pdfjs/pdf.worker.min.mjs';let doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',cMapPacked:true,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/'}).promise;try{let pages=[];for(let n=1;n<=doc.numPages;n++){$('status').textContent=`PDF読込中 ${n}/${doc.numPages}`;let page=await doc.getPage(n),v=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(3,2400/Math.max(v.width,v.height))}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pages.push({image:c.toDataURL('image/png'),w:1200,h:1200*c.height/c.width,name:f.name+' P'+n});page.cleanup();c.width=c.height=1;}addPages(pages)}finally{await doc.destroy()}}function addPages(pages){normalize();snapshot();state.page=state.pages.length;state.pages.push(...pages);switchPage(state.page)}async function setPlan(image){let im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error('画像形式を確認してください'));im.src=image});if(!im.naturalWidth)throw Error('画像サイズを取得できません');addPages([{image,w:1200,h:1200*im.naturalHeight/im.naturalWidth,name:'画像図面'}])}function outputs(){state.outputs=['drawing','list','photos'].filter(k=>$('out'+k).checked);save()}let ordered=[],action='print';function prepare(a){if(!ready)return;if(!state.pages.length){alert('図面を読み込んでください。');return}outputs();if(!state.outputs.length){alert('必要出力を選択してください');return}if(state.outputs.length===1&&state.outputs[0]==='photos'&&!state.items.some(i=>i.photos?.length)){alert('撮影済みの不備写真がありません。');return}action=a;ordered=state.items.filter(isDefect).map(i=>i.id);menu.close();if(state.outputs.some(k=>k==='photos'||k==='list')&&ordered.length){orderRows();$('order').showModal()}else finishReport()}function orderRows(){$('orderRows').innerHTML=ordered.map((id,n)=>{let i=state.items.find(x=>x.id===id);return `<div class="orderrow"><span>${n+1}. ${esc([i.equipment,i.comment].filter(Boolean).join(' / ')||'未入力')}</span><button onclick="shiftOrder(${n},-1)" ${n===0?'disabled':''}>↑</button><button onclick="shiftOrder(${n},1)" ${n===ordered.length-1?'disabled':''}>↓</button></div>`}).join('')}function shiftOrder(n,d){[ordered[n],ordered[n+d]]=[ordered[n+d],ordered[n]];orderRows()}function finishReport(){if($('order').open)$('order').close();snapshot();state.items=[...ordered.map(id=>state.items.find(i=>i.id===id)).filter(Boolean),...state.items.filter(i=>!isDefect(i))];render();save();let parts=[`<article style="text-align:center;padding-top:35vh"><h1>不備報告書</h1><h2>${esc(state.name)}</h2></article>`];if(state.outputs.includes('list')&&state.items.some(isDefect)){
- const showBuilding=state.pages.some(p=>p.buildingName),showDisplay=state.items.some(i=>displayOverride(i));
- parts.push(`<article><h2>不備一覧　${esc(state.name)}</h2><table class="defectReportList"><tr><th>No.</th>${showBuilding?'<th>棟・図面</th>':''}<th>設備名</th><th>不備詳細</th>${showDisplay?'<th>図面表示文字</th>':''}<th>写真番号</th></tr>${state.items.filter(isDefect).map((i,n)=>`<tr><td>${n+1}</td>${showBuilding?`<td>${esc(pageLabel(state.pages[i.page],i.page))}</td>`:''}<td>${esc(i.equipment)}</td><td>${esc(i.comment)}</td>${showDisplay?`<td>${esc(displayOverride(i)||'通常コメント')}</td>`:''}<td>${i.photos.map(p=>p.n).join(', ')}</td></tr>`).join('')}</table></article>`)
+let planShot=false;function planCamera(){if(!ready)return;planShot=true;photoTarget=null;$('camera').value='';$('camera').click()}async function pdfImage(f){$('status').textContent='PDF読込中…';let lib;try{lib=await import('./pdfjs/pdf.min.mjs')}catch(e){throw Error('PDF読込用のpdfjsフォルダがありません。ZIPの中身を全て配置してください。')}lib.GlobalWorkerOptions.workerSrc='./pdfjs/pdf.worker.min.mjs';let doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',cMapPacked:true,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/'}).promise;try{let pages=[];for(let n=1;n<=doc.numPages;n++){$('status').textContent=`PDF読込中 ${n}/${doc.numPages}`;let page=await doc.getPage(n),v=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(3,2400/Math.max(v.width,v.height))}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pages.push({image:c.toDataURL('image/png'),w:1200,h:1200*c.height/c.width,name:f.name+' P'+n});page.cleanup();c.width=c.height=1;}addPages(pages)}finally{await doc.destroy()}}function addPages(pages){normalize();snapshot();state.page=state.pages.length;state.pages.push(...pages);switchPage(state.page)}async function setPlan(image){let im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error('画像形式を確認してください'));im.src=image});if(!im.naturalWidth)throw Error('画像サイズを取得できません');addPages([{image,w:1200,h:1200*im.naturalHeight/im.naturalWidth,name:'画像図面'}])}function outputs(){state.outputs=['drawing','list'].filter(k=>$('out'+k).checked);save()}
+let ordered=[],action='print';
+function prepare(a){if(!ready)return;if(!state.pages.length){alert('図面を読み込んでください。');return}
+ state.name=$('property').value.trim();state.assignee=$('assignee').value.trim();outputs();
+ if(!state.outputs.length){alert('必要出力を選択してください');return}action=a;ordered=state.items.filter(isDefect).map(i=>i.id);closeMenu();if(state.outputs.includes('list')&&ordered.length){orderRows();$('order').showModal()}else finishReport()
 }
-if(state.outputs.includes('drawing'))for(let k=0;k<state.pages.length;k++){const pg=state.pages[k];parts.push(`<article class="drawingReport"><h2>不備図面　${esc(state.name)}　${k+1}/${state.pages.length}</h2>${pg.buildingName?`<p class="buildingTitle">${esc(pageLabel(pg,k))}</p>`:''}<svg viewBox="0 0 ${pg.w} ${pg.h}" style="width:100%;height:auto;max-height:${pg.buildingName?'232':'245'}mm">${drawingMarkup(k,false)}</svg></article>`)}
-if(state.outputs.includes('photos')){
- const photos=state.items.filter(isDefect).flatMap((item,index)=>(item.photos||[]).map(photo=>({item,index,photo})));
- if(!photos.length)parts.push(`<article><h2>不備写真　${esc(state.name)}</h2><p>撮影済みの不備写真はありません。</p></article>`);
- else for(let start=0;start<photos.length;){
-  // 2枚/A4を基本にし、長文の写真は1枚/A4にしてコメントを省略しない。
-  let batch=[photos[start++]];let second=photos[start];const long=p=>(p.item.comment||'').length>180||(p.item.comment||'').split('\n').length>4;
-  if(second&&!long(batch[0])&&!long(second)){batch.push(second);start++}
-  parts.push(`<article class="photoReport"><h2>不備写真　${esc(state.name)}</h2><div class="photoReportGrid ${batch.length===1?'single':''}">${batch.map(({item,index,photo})=>`<section class="photoReportEntry"><header><strong>写真 ${esc(photo.n)}</strong><span>不備 No.${index+1}${displayOverride(item)?`（${esc(displayOverride(item))}）`:''} ｜ 図面 ${item.page+1}${state.pages[item.page]?.buildingName?` ｜ ${esc(state.pages[item.page].buildingName)}`:''}</span></header><img src="${esc(photo.image)}" alt="不備写真 ${esc(photo.n)}"><dl><dt>設備名</dt><dd>${esc(item.equipment||'—')}</dd><dt>不備詳細</dt><dd>${esc(item.comment||'—')}</dd></dl></section>`).join('')}</div></article>`)
+function orderRows(){$('orderRows').innerHTML=ordered.map((id,n)=>{let i=state.items.find(x=>x.id===id);return '<div class="orderrow"><span>'+(n+1)+'. '+esc([i.equipment,i.comment].filter(Boolean).join(' / ')||'未入力')+'</span><button onclick="shiftOrder('+n+',-1)" '+(n===0?'disabled':'')+'>↑</button><button onclick="shiftOrder('+n+',1)" '+(n===ordered.length-1?'disabled':'')+'>↓</button></div>'}).join('')}
+function shiftOrder(n,d){[ordered[n],ordered[n+d]]=[ordered[n+d],ordered[n]];orderRows()}
+const saveShareRoot=String.raw`\\Keishin-srv\共有フォルダ\109 写真データー保管場所`;
+function reportPath(){return state.savedPath||saveShareRoot+'（共有保存前）'}
+function reportMeta(){return '<div class="reportMeta"><span>担当：'+esc(state.assignee||'未入力')+'</span><span>点検日：'+esc(projectDate||jstDate())+'</span></div>'}
+function reportRows(){
+ return state.items.filter(isDefect).flatMap((i,n)=>{
+  const photos=i.photos?.length?i.photos:[null];
+  return photos.map((photo,j)=>({item:i,num:n+1,photo,repeat:j>0}))
+ })
+}
+function reportDetail(i){return [i.equipment,i.comment,state.pages[i.page]?.buildingName?pageLabel(state.pages[i.page],i.page):'',displayOverride(i)?'図面表示：'+displayOverride(i):''].filter(Boolean).join('\n')}
+function finishReport(){
+ if($('order').open)$('order').close();snapshot();state.items=[...ordered.map(id=>state.items.find(i=>i.id===id)).filter(Boolean),...state.items.filter(i=>!isDefect(i))];render();save();
+ let parts=['<article class="coverReport" style="text-align:center;padding-top:25vh"><h1>不備報告書</h1><h2>'+esc(state.name)+'</h2><dl class="coverInfo"><dt>担当</dt><dd>'+esc(state.assignee||'未入力')+'</dd><dt>点検日</dt><dd>'+esc(projectDate||jstDate())+'</dd><dt>データ保存先</dt><dd>'+esc(reportPath())+'</dd></dl></article>'];
+ if(state.outputs.includes('list')){
+  let rows=reportRows();
+  parts.push('<article><h2>不備一覧（不備写真）　'+esc(state.name)+'</h2><table class="defectReportList"><thead><tr><th>№</th><th>写真番号</th><th>不備詳細</th></tr></thead><tbody>'+ (rows.length?rows.map(({item:i,num,photo,repeat})=>'<tr><td>'+num+'</td><td class="defectPhotoCell">'+(photo?'<strong>写真 '+esc(photo.n)+'</strong><img src="'+esc(photo.image)+'" alt="写真 '+esc(photo.n)+'">':'―')+'</td><td><strong class="detailEquipment">'+esc(i.equipment||'')+'</strong><div class="detailBody">'+esc([i.comment,state.pages[i.page]?.buildingName?pageLabel(state.pages[i.page],i.page):'',displayOverride(i)?'図面表示：'+displayOverride(i):''].filter(Boolean).join('\n'))+'</div></td></tr>').join(''):'<tr><td colspan="3">不備なし</td></tr>')+'</tbody></table></article>')
  }
-}$('reports').innerHTML=parts.join('');showReportPreview()}function photoExport(){let photos=state.items.flatMap(i=>i.photos.map(p=>({...p,equipment:i.equipment,comment:i.comment})));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({property:state.name,photos})],{type:'application/json'}));a.download=(state.name||'不備')+'_写真保存用.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function showPages(){normalize();$('thumbGrid').innerHTML=state.pages.map((p,n)=>`<button class="${n===state.page?'active':''}" onclick="switchPage(${n});$('pagePicker').close()"><img src="${esc(p.image)}" alt=""><div>${n+1} / ${state.pages.length}</div><small>${esc(pageLabel(p,n))}</small></button>`).join('')||'図面未読込';$('pagePicker').showModal()}
+ if(state.outputs.includes('drawing'))for(let k=0;k<state.pages.length;k++){const pg=state.pages[k];parts.push('<article class="drawingReport"><h2>不備図面　'+esc(state.name)+'　'+(k+1)+'/'+state.pages.length+'</h2>'+reportMeta()+(pg.buildingName?'<p class="buildingTitle">'+esc(pageLabel(pg,k))+'</p>':'')+'<svg viewBox="0 0 '+pg.w+' '+pg.h+'" style="width:100%;height:auto;max-height:225mm">'+drawingMarkup(k,false)+'</svg></article>')}
+ $('reports').innerHTML=parts.join('');showReportPreview()
+}
+
+function photoExport(){let photos=state.items.flatMap(i=>i.photos.map(p=>({...p,equipment:i.equipment,comment:i.comment})));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({property:state.name,photos})],{type:'application/json'}));a.download=(state.name||'不備')+'_写真保存用.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function showPages(){normalize();$('thumbGrid').innerHTML=state.pages.map((p,n)=>`<button class="${n===state.page?'active':''}" onclick="switchPage(${n});$('pagePicker').close()"><img src="${esc(p.image)}" alt=""><div>${n+1} / ${state.pages.length}</div><small>${esc(pageLabel(p,n))}</small></button>`).join('')||'図面未読込';$('pagePicker').showModal()}
 function loadImage(src){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 async function rotatePlan(){normalize();let pg=state.pages[state.page];if(!pg)return;let im=await loadImage(pg.image),c=document.createElement('canvas');c.width=im.naturalHeight;c.height=im.naturalWidth;let ctx=c.getContext('2d');ctx.translate(c.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(im,0,0);snapshot();let h=pg.h;for(let i of state.items.filter(i=>i.page===state.page)){[i.x,i.y]=[h-i.y,i.x];[i.cx,i.cy]=[h-i.cy,i.cx];}pg.image=c.toDataURL('image/png');[pg.w,pg.h]=[pg.h,pg.w];state.w=pg.w;state.h=pg.h;for(let i of state.items.filter(i=>i.page===state.page))clampComment(i);switchPage(state.page)}
 let scanImage, corners=[],scanDrag=-1;const sc=$('scanCanvas'),sx=sc.getContext('2d');function scanCamera(){if(!ready)return;$('scanFile').value='';$('scanFile').click()}
@@ -792,20 +882,35 @@ async function saveReportPdf(){
  function finish(){pages.push(c.toDataURL('image/jpeg',.91).split(',')[1]);c.width=c.height=1}
  function block(t,size=24){for(const row of wrap(t,W-M*2,size)){if(y+size*1.6>H-M){finish();page('不備報告書（続き）')}line(row,size)}}
  async function imgFit(src,left,top,w,h){let im=await loadImage(src);let r=Math.min(w/im.naturalWidth,h/im.naturalHeight);let iw=im.naturalWidth*r,ih=im.naturalHeight*r;x.drawImage(im,left+(w-iw)/2,top+(h-ih)/2,iw,ih)}
- page();y=600;line('不備報告書',58,'bold');block(state.name,42);line(projectDate||jstDate(),28);finish();
- const items=state.items.filter(isDefect);
- if(state.outputs.includes('list')&&items.length){page('不備一覧　'+state.name);for(let [n,i] of items.entries()){let info=[pageLabel(state.pages[i.page],i.page),i.equipment,i.comment,displayOverride(i)?'図面表示：'+displayOverride(i):'',i.photos?.length?'写真番号：'+i.photos.map(p=>p.n).join(', '):''].filter(Boolean).join('\n');if(y+140>H-M){finish();page('不備一覧（続き）　'+state.name)}line('No. '+(n+1),29,'bold');block(info);y+=16;x.strokeStyle='#c3cbd4';x.beginPath();x.moveTo(M,y);x.lineTo(W-M,y);x.stroke();y+=16}finish()}
+ page();y=430;line('不備報告書',58,'bold');block(state.name,42);y+=70;line('担当：'+(state.assignee||'未入力'),32);line('点検日：'+(projectDate||jstDate()),32);y+=18;line('データ保存先',29,'bold');block(reportPath(),24);finish();
+ if(state.outputs.includes('list')){
+  const rows=reportRows(),cols=[M,M+105,M+505,W-M];
+  function listHeader(){page('不備一覧（不備写真） '+state.name);x.fillStyle='#e8eef4';x.fillRect(M,y,W-2*M,49);x.font='bold 25px system-ui';x.fillStyle='#17283a';x.fillText('№',cols[0]+12,y+11);x.fillText('写真番号',cols[1]+12,y+11);x.fillText('不備詳細',cols[2]+12,y+11);x.strokeStyle='#8899a9';x.strokeRect(M,y,W-2*M,49);for(let col of cols.slice(1,3)){x.beginPath();x.moveTo(col,y);x.lineTo(col,y+49);x.stroke()}y+=49}
+  listHeader();
+  if(!rows.length){line('不備なし');finish()}
+  else{
+   for(const {item:i,num,photo} of rows){
+    let detail=wrap(reportDetail(i)||'—',cols[3]-cols[2]-20,23),first=true;
+    while(detail.length||first){
+     const best=Math.min(36,detail.length),take=detail.splice(0,best),photoH=photo&&first?230:0;
+     let rowH=Math.max(photoH?photoH+65:75,take.length*32+24);
+     if(y+rowH>H-M){finish();listHeader()}
+     x.strokeStyle='#8899a9';x.strokeRect(M,y,W-2*M,rowH);for(let col of cols.slice(1,3)){x.beginPath();x.moveTo(col,y);x.lineTo(col,y+rowH);x.stroke()}
+     x.fillStyle='#17283a';x.font='bold 25px system-ui';x.fillText(String(num),cols[0]+13,y+11);
+     x.fillStyle='#1754b4';x.font='bold 24px system-ui';x.fillText(photo?'写真 '+photo.n:'—',cols[1]+12,y+11);
+     if(photoH)await imgFit(photo.image,cols[1]+10,y+45,cols[2]-cols[1]-20,photoH);
+     x.font='23px system-ui';x.fillStyle='#17283a';let top=y+12;for(let row of take){x.fillText(row,cols[2]+10,top);top+=32}
+     y+=rowH;first=false;
+    }
+   }finish()
+  }
+ }
  if(state.outputs.includes('drawing'))for(let [k,pg] of state.pages.entries()){
   page('不備図面　'+state.name+'　'+(k+1)+'/'+state.pages.length);
+  block('担当：'+(state.assignee||'未入力')+'　　点検日：'+(projectDate||jstDate()),25);
   if(pg.buildingName)block(pageLabel(pg,k),29);
-  // Explicit width/height necessary when rasterizing an SVG as an image.
   let svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+pg.w+'" height="'+pg.h+'" viewBox="0 0 '+pg.w+' '+pg.h+'">'+drawingMarkup(k,false).replace(/<image href=/g,'<image xlink:href=')+'</svg>';
   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{await imgFit(url,M,y,W-2*M,H-M-y)}finally{URL.revokeObjectURL(url)}finish()
- }
- if(state.outputs.includes('photos')){
-  const photos=items.flatMap((item,index)=>(item.photos||[]).map(photo=>({item,index,photo})));
-  if(!photos.length){page('不備写真　'+state.name);line('撮影済みの不備写真はありません。');finish()}
-  else for(let k=0;k<photos.length;){page('不備写真　'+state.name);for(let j=0;j<2&&k<photos.length;j++){let {item,index,photo}=photos[k];let details=[item.equipment,item.comment,displayOverride(item)?'図面表示：'+displayOverride(item):'',pageLabel(state.pages[item.page],item.page)].filter(Boolean).join('\n');let rows=wrap(details,W-2*M,23);let tall=rows.length>6;if(j&&tall)break;k++;line('写真 '+photo.n+'　｜ 不備 No.'+(index+1),28,'bold','#1754b4');let photoH=tall?740:470;await imgFit(photo.image,M,y,W-M*2,photoH);y+=photoH+12;block(details);y+=18;if(tall)break}finish()}
  }
  // PDF object IDs, image streams and byte-accurate xref.
  const enc=new TextEncoder(),parts=[],offset=[0];let length=0,add=v=>{const z=typeof v==='string'?enc.encode(v):v;parts.push(z);length+=z.length},obj=(n,v)=>{offset[n]=length;add(n+' 0 obj\n');add(v);add('\nendobj\n')};
@@ -817,38 +922,48 @@ async function saveReportPdf(){
  const link=document.createElement('button');link.id='pdfReady';link.textContent='PDFを開く・保存';link.onclick=()=>{if(navigator.share&&navigator.canShare?.({files:[file]})){navigator.share({files:[file],title:file.name}).catch(e=>{if(e.name!=='AbortError')fileDownload(file)})}else fileDownload(file)};$('pdfReady')?.remove();b.after(link);
  }catch(e){$('reportPreviewStatus').textContent='PDF作成に失敗しました：'+e.message}finally{b.disabled=false}
 }
+
 let shareMode='save',bridgeWindow=null,bridgeOrigin='',bridgeToken='',bridgeFile=null,bridgeTimer=null;
 function openShareDialog(mode){
- shareMode=mode;$('shareTitle').textContent=mode==='save'?'共有フォルダに保存':'共有フォルダから読込';
+ shareMode=mode;$('shareTitle').textContent=mode==='save'?'共有フォルダに保存（109）':'共有フォルダから読込（110）';
  if(mode==='save'&&(!ready||!state.pages?.length)){alert('図面を読み込んでから共有してください。');return}
- if(mode==='save'&&menu.open)state.name=$('property').value.trim();
- closeMenu();$('shareStatus').textContent='';$('localFileAction').textContent=mode==='save'?'JSONファイルを書出し（予備）':'ファイルを選択して読込（PC共有フォルダ／端末）';
+ if(menu.open){state.name=$('property').value.trim();state.assignee=$('assignee').value.trim();void save()}
+ if(mode==='save'&&(!state.name.trim()||!state.assignee.trim())){alert('作業メニューで物件名と担当名を入力してください。');return}
+ closeMenu();$('shareStatus').textContent='';
  try{$('lanUrl').value=localStorage.getItem('defect-lan-url')||'http://192.168.0.151:8766/'}catch{$('lanUrl').value='http://192.168.0.151:8766/'}
+ if(location.protocol==='http:'&&['8766','8765','8780'].includes(location.port))$('lanUrl').value=location.origin+'/';
  shareDialog.showModal()
 }
-function shareFallback(){shareDialog.close();if(shareMode==='save')exportData(true);else pick('import')}
 function openFolderBridge(){
  let url;try{url=new URL($('lanUrl').value.trim());if(url.protocol!=='http:'||!/^(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(url.hostname)||!['8766','8765','8780'].includes(url.port)||url.username||url.password)throw Error()}catch{$('shareStatus').textContent='写真保存サーバーの社内URL（http://IP:8766/など）を確認してください。';return}
  try{localStorage.setItem('defect-lan-url',url.origin+'/')}catch{}
  bridgeOrigin=url.origin;bridgeToken=makeId();bridgeFile=null;
  if(shareMode==='save'){normalize();void save();bridgeFile=JSON.stringify({format:'defect-report',version:1,project:{id:projectId,date:projectDate||jstDate()},state:{...state,plan:''},prefs})}
  const target=bridgeOrigin+'/defect#'+new URLSearchParams({bridge:bridgeToken,origin:location.origin,mode:shareMode});
- bridgeWindow=window.open(target,'_blank');if(!bridgeWindow){$('shareStatus').textContent='別画面を開けませんでした。ポップアップを許可するか予備のファイル操作を使用してください。';return}
- $('shareStatus').textContent='別画面で物件フォルダを選択してください。接続できない場合は社内Wi-Fiと写真保存アプリを確認してください。';
- clearTimeout(bridgeTimer);bridgeTimer=setTimeout(()=>{$('shareStatus').textContent='連携画面から応答がありません。別画面の案内を確認するか、ファイルで引継ぎしてください。'},10000)
+ bridgeWindow=window.open(target,'_blank');if(!bridgeWindow){$('shareStatus').textContent='別画面を開けません。Safariのポップアップ設定を確認してください。端末データは残っています。';return}
+ $('shareStatus').textContent='別画面で共有先を選択してください。接続できない場合は社内Wi-Fiと写真保存アプリを確認してください。';
+ clearTimeout(bridgeTimer);bridgeTimer=setTimeout(()=>{$('shareStatus').textContent='連携画面から応答がありません。別画面の案内を確認してください。端末データは残っています。'},10000)
 }
 window.addEventListener('message',async e=>{
  const m=e.data;if(e.source!==bridgeWindow||e.origin!==bridgeOrigin||!m||m.token!==bridgeToken)return;
- if(m.kind==='defect-ready'){clearTimeout(bridgeTimer);if(shareMode==='save'&&bridgeFile!==null)bridgeWindow.postMessage({kind:'defect-project',token:bridgeToken,data:bridgeFile},bridgeOrigin);$('shareStatus').textContent='社内画面に接続しました。物件を選択してください。'}
- if(m.kind==='defect-saved'&&shareMode==='save'){$('shareStatus').textContent='共有保存完了：'+String(m.file||'');bridgeFile=null;showStatus('共有フォルダ保存完了')}
+ if(m.kind==='defect-ready'){clearTimeout(bridgeTimer);if(shareMode==='save'&&bridgeFile!==null)bridgeWindow.postMessage({kind:'defect-project',token:bridgeToken,data:bridgeFile},bridgeOrigin);$('shareStatus').textContent='社内画面に接続しました。';}
+ if(m.kind==='defect-saved'&&shareMode==='save'&&typeof m.path==='string'){
+  $('shareStatus').textContent='共有保存完了：'+m.path;bridgeFile=null;state.savedPath=m.path;if(m.assignee&&!state.assignee)state.assignee=m.assignee;void save();showStatus('共有フォルダ保存完了')
+ }
  if(m.kind==='defect-read'&&shareMode==='read'&&typeof m.data==='string')try{
   const raw=JSON.parse(m.data),o=checkProject(raw);if(!confirm('「'+(o.state.name||'名称未設定')+'」を別の現場として読み込みますか？ 現在の現場は残ります。'))return;
   if(db&&!(await save()))throw Error('現在の現場を保存できません。');const date=/^\d{4}-\d{2}-\d{2}$/.test(raw.project?.date||'')?raw.project.date:jstDate();
-  const record=recordFor(makeId(),o.state,o.prefs,date);if(db)await persistRecord(record,true);activateRecord(record);shareDialog.close();if(menu.open)menu.close();showStatus('共有データ読込完了');
+  const record=recordFor(makeId(),o.state,o.prefs,date);if(db)await persistRecord(record,true);activateRecord(record);shareDialog.close();showStatus('共有データ読込完了');
  }catch(err){$('shareStatus').textContent='読込失敗：'+err.message}
+ if(m.kind==='drawing-read'&&shareMode==='read'&&m.data instanceof ArrayBuffer&&typeof m.name==='string')try{
+  if(!confirm('「'+m.name+'」を現在の現場に図面として追加しますか？'))return;
+  let file=new File([m.data],m.name,{type:m.type||''});
+  if(/\.pdf$/i.test(file.name))await pdfImage(file);else if(/^image\//.test(file.type))await setPlan(await read(file));else throw Error('PDFまたは画像のみ読込できます。');
+  shareDialog.close();showStatus('共有図面読込完了');
+ }catch(err){$('shareStatus').textContent='図面読込失敗：'+err.message}
 });
 
 render();if('serviceWorker'in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});const equipmentNames=['消火器具','屋内消火栓設備','スプリンクラー設備','水噴霧消火設備','泡消火設備','不活性ガス消火設備','ハロゲン化物消火設備','粉末消火設備','屋外消火栓設備','動力消防ポンプ設備','自動火災報知設備','ガス漏れ火災警報設備','漏電火災警報器','消防機関へ通報する火災報知設備','非常警報器具及び設備','避難器具','誘導灯及び誘導標識','消防用水','排煙設備','連結散水設備','連結送水管','非常コンセント設備','無線通信補助設備','防火戸','防火シャッター','その他（手入力）'];$('equipmentChoice').add(new Option('設備を選択',''));for(const n of equipmentNames)$('equipmentChoice').add(new Option(n,n));const wordLists={device:['消火器','消火栓ホース','感知器','発信機','受信機','表示灯','ベル','誘導灯','防火戸','防火シャッター'],defect:['標識なし','標識破損','機器不良','予備電池不良','圧力不足','外形不良','未警戒','不作動','未設置','耐圧試験要']};
-for(const [key,words] of Object.entries(wordLists)){let div=$(key+'Words');for(const w of words){let b=document.createElement('button');b.type='button';b.textContent=w;b.onclick=()=>{appendWord(w);if(key==='device')showInputTab('number')};div.append(b)}}
-for(const k of ['1','2','3','4','5','本','個','台','⌫','6','7','8','9','0','階','号','-','.']){let b=document.createElement('button');b.type='button';b.textContent=k;if(!/^\d$/.test(k))b.className='aux';b.onclick=()=>appendNumber(k);$('numberKeys').append(b)}
-function showItemPhotos(){$('itemMenu').close();let d=$('itemPhotoList');d.replaceChildren();for(const p of state.items.find(i=>i.id===selected)?.photos||[]){let im=document.createElement('img');im.src=typeof p==='string'?p:p.image||p.data||p.src;im.style.maxWidth='100%';d.append(im)}if(!d.children.length)d.textContent='写真なし';$('itemPhotos').showModal()}</script></html>
+for(const [key,words] of Object.entries(wordLists)){let div=$(key+'Words');for(const w of words){let b=document.createElement('button');b.type='button';b.textContent=w;b.dataset.keyAction=key==='device'?'deviceWord':'defectWord';b.dataset.keyValue=w;div.append(b)}}
+for(const k of ['1','2','3','4','5','本','個','台','⌫','6','7','8','9','0','階','号','-','.']){let b=document.createElement('button');b.type='button';b.textContent=k;if(!/^\d$/.test(k))b.className='aux';b.dataset.keyAction='numberKey';b.dataset.keyValue=k;$('numberKeys').append(b)}
+initKeyboard();function showItemPhotos(){$('itemMenu').close();let d=$('itemPhotoList');d.replaceChildren();for(const p of state.items.find(i=>i.id===selected)?.photos||[]){let im=document.createElement('img');im.src=typeof p==='string'?p:p.image||p.data||p.src;im.style.maxWidth='100%';d.append(im)}if(!d.children.length)d.textContent='写真なし';$('itemPhotos').showModal()}</script></html>
