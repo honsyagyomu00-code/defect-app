@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><title>不備報告</title><style>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><title>不備報告</title><style>
 :root{color-scheme:light;--ink:#18324d;--blue:#1266ba;--muted:#5b6a79;--surface:#fff;--line:#cbd5df;--safe-l:max(8px,env(safe-area-inset-left));--safe-r:max(8px,env(safe-area-inset-right));--safe-t:max(6px,env(safe-area-inset-top));--safe-b:max(6px,env(safe-area-inset-bottom));--view-h:100dvh}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:16px system-ui,-apple-system,sans-serif;color:var(--ink);background:#dfe5ec}
@@ -56,27 +56,125 @@ dialog label{display:block;font-size:13px;font-weight:600}dialog input:not([type
 }
 
 #edit[open]{position:fixed;left:0;right:0;top:calc(var(--view-top,0px) + var(--safe-t) + 5px);bottom:auto;margin:0 auto}
+/* v12.1 real-device usability */
+#undoBtn{background:#fff;min-width:68px}#undoBtn:disabled{opacity:.45}
+#menu[open]{position:fixed;left:0;right:0;top:calc(var(--view-top,0px) + var(--safe-t) + 4px);bottom:auto;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(830px,calc(100vw - var(--safe-l) - var(--safe-r)));height:min(460px,calc(var(--view-h) - var(--safe-t) - var(--safe-b) - 8px))}
+.menuHead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;border-bottom:1px solid #e4eaf0}.menuHead h3{margin:0}
+#menuClose{min-width:86px}
+.menuBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;padding:8px 12px;overflow:auto;overscroll-behavior:contain}
+.menuBody section{min-width:0}.menuBody .firstTitle{margin-top:0}
+#menu .menuGrid button{min-height:48px;font-size:15px}
+#menu .subtle{font-size:12px;margin:8px 0}
+#status{max-width:30vw}
+#edit[open]{height:min(510px,calc(var(--view-h) - var(--safe-t) - var(--safe-b) - 8px))}
+#edit .editBody{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:10px;align-items:stretch;overflow:hidden;padding:7px 10px}
+#edit .inputCol{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain}
+#edit .inputCol label{margin-top:0}#edit .inputCol select{flex:none}
+#commentPreview{flex:1;min-height:48px;max-height:160px;overflow:auto;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f8fc;border-color:#b8c8d9;font-weight:500;padding:8px;font-size:16px}
+#commentPreview.empty{color:#768595;font-size:14px}
+.previewTools{flex:none;margin-top:1px}.previewTools button{min-height:40px!important;font-size:13px}
+#edit .wordsCol{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+#inputTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}
+#inputTabs button{min-height:44px;padding:4px 2px;white-space:nowrap;font-size:14px}
+#inputTabs button[aria-selected=true]{background:#1266ba;color:#fff;border-color:#1266ba}
+.inputPanels{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#quickWords .wordGroup,#numberKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+#quickWords button,#numberKeys button{min-height:46px;font-size:16px;font-weight:600;line-height:1.15;padding:6px 4px;overflow-wrap:anywhere}
+#numberKeys{grid-template-columns:repeat(4,minmax(0,1fr))}
+#numberKeys button{font-size:20px;min-height:44px}#numberKeys .aux{font-size:15px;background:#eef4fa}
+#textPanel{min-height:100%;display:flex;flex-direction:column;gap:5px}
+#textPanel textarea{min-height:85px;resize:none;flex:1;font-size:17px}
+#hideKeyboard{min-height:42px}
+@media (min-width:541px) and (max-height:400px){#quickWords .wordGroup{grid-template-columns:repeat(3,minmax(0,1fr))}#quickWords button{min-height:46px;font-size:15px}.inputPanels{padding-bottom:3px}.editHead{padding:5px 10px}}
+@media (max-width:540px){.menuBody{grid-template-columns:1fr}#edit .editBody{grid-template-columns:1fr;overflow:auto}#edit .inputCol,#edit .wordsCol{overflow:visible}.inputPanels{overflow:visible}#commentPreview{min-height:56px}#inputTabs button{font-size:13px}.tl button{min-width:0}}
+html.keyboard-open #edit .editHead,html.keyboard-open #menu .menuHead{padding-block:2px}
+html.keyboard-open #edit .editBody{padding-block:3px}html.keyboard-open #editActions{padding-block:2px}
+html.keyboard-open #editActions button{min-height:38px}
+html.keyboard-open #textPanel textarea{min-height:60px}
+@media(min-width:700px){#quickWords .wordGroup{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#numberKeys{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-height:285px){#edit .editHead{display:none}#edit .editBody{padding-block:4px}#editActions{padding-block:3px}}
+html.keyboard-open #edit .editHead{display:none}
+
+/* v12.2: diagram-level controls and permanent input result */
+#toolDialog{width:min(420px,calc(100vw - var(--safe-l) - var(--safe-r)));padding:10px}
+#toolDialog .shapeTools button{min-height:47px;font-size:23px}
+.shapeMenuGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}
+.shapeMenuGrid button{min-height:46px;padding:4px 3px;font-size:15px;white-space:nowrap}
+#toolDialog .shapeMenuGrid button:nth-last-child(2){grid-column:span 2}
+#board.adjusting [data-part]{cursor:grab}
+#modeBtn.adjustMode{background:#e7f5ed;color:#125e39;border-color:#278755}
+#modeHint.adjustMode{background:#ddf5e8;color:#125e39;font-weight:650}
+#sizes{bottom:auto;top:calc(var(--safe-t) + 52px);max-height:calc(var(--view-h) - var(--safe-t) - var(--safe-b) - 57px)}
+#colors{display:flex;gap:6px;justify-content:center;margin:7px 0}
+#colors button{width:44px;min-height:40px;border-radius:8px;padding:0;border:2px solid #fff}
+#colors button[aria-pressed=true]{outline:2px solid #253a4e;outline-offset:1px}
+#sizePreview{height:58px}
+#edit .inputCol{display:flex;flex-direction:column;gap:5px;overflow:hidden;min-height:0}
+#edit .equipmentRow{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+#edit .equipmentRow label{font-size:13px;white-space:nowrap}#edit .equipmentRow #equipment{grid-column:1/-1;min-height:36px;margin:0}
+#edit #equipmentChoice{min-height:43px}
+.resultHeading{display:flex;align-items:center;flex:none;justify-content:space-between;gap:4px}
+.resultHeading label{white-space:nowrap;font-size:13px}
+.resultHeading .resultTools{display:flex;gap:4px;align-items:center}
+.resultTools button{min-height:34px;padding:3px 5px;font-size:12px;white-space:nowrap}
+#edit #commentPreview{min-height:0;max-height:none;flex:1;display:block;width:100%;overflow:auto;white-space:pre-wrap;text-align:left;padding:7px 8px;line-height:1.34;font-size:17px;border:1.5px solid #9fb9d2}
+#commentPreview.empty{font-size:13px}
+#numberDone{background:#ebf5ff;border-color:#8cb8e4;color:#0f548f;flex:1.15}
+#editActions{gap:5px}
+#editActions button{padding-inline:5px}
+@media(max-height:285px){
+ #edit .editBody{padding-block:3px}
+ #edit #equipmentChoice{min-height:36px;padding:3px 6px;font-size:15px}
+ #edit .inputCol{gap:3px}
+ .resultTools button{min-height:28px;font-size:11px;padding:2px 4px}
+ #edit #commentPreview{font-size:16px;padding:5px 6px}
+ #inputTabs{gap:3px}
+ #inputTabs button{min-height:40px}
+ #numberKeys button{min-height:41px}
+}
+@media(max-width:540px){#edit .inputCol{overflow:visible;min-height:140px}#edit #commentPreview{min-height:65px}}
+
 </style>
 <div id="turnNotice">iPhoneを横向きにしてください ↻</div>
-<div id="viewport" aria-label="図面編集領域"><svg id="board" viewBox="0 0 1200 850" width="1200" height="850" hidden></svg><div id="empty"><strong>図面を追加して作業を開始</strong><span>図面のPDF・写真・書類スキャンに対応</span><button class="primary" onclick="menu.showModal()">図面を読み込む</button></div></div>
-<div class="corner tl"><button onclick="menu.showModal()">☰ メニュー</button></div>
-<div class="corner tr"><button id="modeBtn" onclick="openTools()">✋ 移動 ▾</button></div>
+<div id="viewport" aria-label="図面編集領域"><svg id="board" viewBox="0 0 1200 850" width="1200" height="850" hidden></svg><div id="empty"><strong>図面を追加して作業を開始</strong><span>図面のPDF・写真・書類スキャンに対応</span><button class="primary" onclick="openMenu()">図面を読み込む</button></div></div>
+<div class="corner tl"><button onclick="openMenu()">☰ メニュー</button><button id="undoBtn" aria-label="戻る（操作を取り消す）">↶ 戻る</button></div>
+<div class="corner tr"><button id="modeBtn" onclick="openTools()">図形 ▾</button></div>
 <div class="corner bl"><button aria-label="図面回転" onclick="rotatePlan()">↻ 回転</button><button id="fitBtn" onclick="fitPlan()" aria-label="図面全体を表示">全体</button></div>
 <div class="corner br"><button id="listBtn" onclick="showPages()" aria-label="図面一覧">▦ 一覧</button></div>
 <div class="pagebar" id="pages"><button id="prev" onclick="switchPage((state.page||0)-1)" aria-label="前の図面">◀</button><button id="pageSwipe" onclick="showPages()" aria-label="ページ番号・図面一覧">0 / 0</button><button id="next" onclick="switchPage((state.page||0)+1)" aria-label="次の図面">▶</button></div>
 <div id="status" role="status">端末保存準備中</div><div id="modeHint">移動・拡大できます</div>
-<dialog id="toolDialog"><h3>図面操作</h3><div class="shapeTools"><button data-sh="circle" aria-label="丸を配置">○</button><button data-sh="square" aria-label="四角を配置">□</button><button data-sh="dot" aria-label="点を配置">●</button></div><div class="toolRow"><button id="move" onclick="setMode('move');toolDialog.close()">✋ 移動</button><button onclick="customSelect()">登録図形</button></div><div class="toolRow"><button id="colorbtn" onclick="toolDialog.close();$('colorDialog').showModal()">色</button><button onclick="toolDialog.close();openSizes()">サイズ</button><button onclick="undo();toolDialog.close()">戻る</button></div></dialog>
-<dialog id="customDialog"><h3>登録図形</h3><div class="menuGrid" id="customItems"></div><div class="bottom"><button onclick="$('customDialog').close();menu.showModal();pick('custom')">画像を登録</button><button onclick="$('customDialog').close()">閉じる</button></div></dialog><dialog id="pagePicker"><h3>図面一覧</h3><div id="thumbGrid"></div><p><button onclick="$('pagePicker').close()">閉じる</button></p></dialog>
-<dialog id="menu"><h3>作業メニュー <small class="subtle">Ver.12</small></h3><label>物件名<input id="property" placeholder="物件名" onchange="state.name=this.value;save()"></label><h4>図面の読込</h4><div class="menuGrid"><button onclick="pick('plan')">PDF・画像読込</button><button onclick="scanCamera()">書類スキャン</button><button onclick="planCamera()">カメラ起動</button></div><h4>印刷内容（表紙は共通）</h4><div class="checks"><label><input type="checkbox" id="outlist" onchange="outputs()">不備一覧</label><label><input type="checkbox" id="outdrawing" onchange="outputs()">不備図面</label><input type="checkbox" id="outphotos" hidden></div><div class="menuGrid"><button class="primary" onclick="prepare('print')">印刷</button><button onclick="manualSave()">端末保存</button><button onclick="pick('custom')">図形画像登録</button></div><p class="subtle">端末保存はこの端末のみ。社内共有フォルダへの転送は未接続です。<br>新しい案件の作業前に、今のデータを控えとして保存してください。</p><details><summary>データの控え・復元（必要な場合のみ）</summary><div class="toolRow"><button onclick="exportData()">控えを書き出す</button><button onclick="pick('import')">控えから復元</button></div></details><div class="bottom"><button onclick="menu.close()">閉じる</button></div></dialog>
-<dialog id="colorDialog"><h3>色</h3><span id="colors"></span><p><button onclick="$('colorDialog').close()">閉じる</button></p></dialog>
-<section id="sizes" hidden><div class="sizehead"><strong>サイズ変更</strong><button onclick="closeSizes()">完了</button></div><div id="sizeTarget"></div><svg id="sizePreview" viewBox="0 0 320 100" width="100%" height="100"></svg><div class="sizeRow"><label for="sz">図形サイズ <output id="szVal"></output></label><button onclick="stepSize('sz',-1)">−</button><input id="sz" type="range" min="8" max="100" oninput="changeSize('sz',+this.value)"><button onclick="stepSize('sz',1)">＋</button></div><div class="sizeRow"><label for="fs">文字サイズ <output id="fsVal"></output></label><button onclick="stepSize('fs',-1)">−</button><input id="fs" type="range" min="10" max="48" oninput="changeSize('fs',+this.value)"><button onclick="stepSize('fs',1)">＋</button></div><div class="sizeRow"><label for="lw">線の太さ <output id="lwVal"></output></label><button onclick="stepSize('lw',-1)">−</button><input id="lw" type="range" min="1" max="8" oninput="changeSize('lw',+this.value)"><button onclick="stepSize('lw',1)">＋</button></div></section><dialog id="order"><h3>不備の並び順</h3><p>上下ボタンで順番を変更してください。</p><div id="orderRows"></div><button onclick="finishReport()">確定して出力</button> <button onclick="$('order').close()">取消</button></dialog><dialog id="edit"><div class="editHead"><h3>不備入力</h3><span id="editLabel" class="subtle">設備名・不備詳細</span></div>
-<div class="editBody"><div class="inputCol"><label>設備名<select id="equipmentChoice" onchange="chooseEquipment()"></select><input id="equipment" placeholder="設備名を直接入力" hidden></label><label>不備詳細<textarea id="comment" placeholder="場所・不備内容を入力、または右のボタンを選択"></textarea></label><div class="toolRow"><button onclick="removeWord()">1語戻す</button><button onclick="clearComment()">クリア</button></div></div><div class="wordsCol" id="quickWords"></div></div>
-<div id="editActions"><button onclick="cancelEdit()">取消</button><button onclick="commit(true)">保存＋写真</button><button class="primary" onclick="commit()">保存</button></div></dialog>
-<dialog id="itemMenu"><h3>不備情報</h3><div class="menuGrid"><button class="primary" onclick="$('itemMenu').close();openEdit(selected)">コメント編集</button><button onclick="$('itemMenu').close();photoFor(selected)">写真撮影・追加</button><button onclick="showItemPhotos()">撮影済み写真</button><button onclick="$('itemMenu').close();startAdjust()">位置調整</button><button onclick="$('itemMenu').close();openSizes()">サイズ変更</button><button class="danger" onclick="$('itemMenu').close();removeItem()">削除</button></div><div class="bottom"><button onclick="$('itemMenu').close()">閉じる</button></div></dialog>
+<dialog id="toolDialog"><h3>図形メニュー</h3>
+<div class="shapeTools"><button data-sh="circle" aria-label="丸を配置">○</button><button data-sh="square" aria-label="四角を配置">▢</button><button data-sh="dot" aria-label="点を配置">●</button></div>
+<div class="shapeMenuGrid"><button onclick="customSelect()">登録図形</button><button id="move" onclick="setMode('move');toolDialog.close()">閲覧</button><button id="adjustBtn" onclick="startAdjust();toolDialog.close()">位置調整</button><button id="colorbtn" onclick="toolDialog.close();openSizes()">色・サイズ</button><button onclick="toolDialog.close()" aria-label="戻る（図形メニューを閉じる）">戻る</button></div>
+</dialog>
+<dialog id="customDialog"><h3>登録図形</h3><div class="menuGrid" id="customItems"></div><div class="bottom"><button onclick="$('customDialog').close();openMenu();pick('custom')">画像を登録</button><button onclick="$('customDialog').close()">閉じる</button></div></dialog><dialog id="pagePicker"><h3>図面一覧</h3><div id="thumbGrid"></div><p><button onclick="$('pagePicker').close()">閉じる</button></p></dialog>
+<dialog id="menu"><div class="menuHead"><h3>作業メニュー <small class="subtle">Ver.12.2</small></h3><button id="menuClose" autofocus onclick="closeMenu()">閉じる</button></div>
+<div class="menuBody">
+<section><label for="property">物件名</label><input id="property" placeholder="タップして物件名を入力" inputmode="text" lang="ja" onchange="state.name=this.value;save()">
+<h4>図面の読込</h4><div class="menuGrid"><button onclick="pick('plan')">PDF・画像読込</button><button onclick="scanCamera()">書類スキャン</button><button onclick="planCamera()">カメラ起動</button></div></section>
+<section><h4 class="firstTitle">印刷内容（表紙は共通）</h4><div class="checks"><label><input type="checkbox" id="outlist" onchange="outputs()">不備一覧</label><label><input type="checkbox" id="outdrawing" onchange="outputs()">不備図面</label><input type="checkbox" id="outphotos" hidden></div><div class="menuGrid"><button class="primary" onclick="prepare('print')">印刷</button><button onclick="manualSave()">端末保存</button><button onclick="pick('custom')">図形画像登録</button></div><p class="subtle">端末保存はこの端末のみ。共有フォルダへの転送は未接続です。</p><details><summary>データの控え・復元</summary><p class="subtle">新しい案件の前に今のデータを控えとして保存してください。</p><div class="toolRow"><button onclick="exportData()">控えを書き出す</button><button onclick="pick('import')">控えから復元</button></div></details></section>
+</div></dialog>
+<section id="sizes" hidden><div class="sizehead"><strong>色・サイズ</strong><button onclick="closeSizes()">完了</button></div><div id="sizeTarget"></div><div id="colors" role="group" aria-label="図形の色"></div><svg id="sizePreview" viewBox="0 0 320 100" width="100%" height="100"></svg><div class="sizeRow"><label for="sz">図形サイズ <output id="szVal"></output></label><button onclick="stepSize('sz',-1)">−</button><input id="sz" type="range" min="8" max="100" oninput="changeSize('sz',+this.value)"><button onclick="stepSize('sz',1)">＋</button></div><div class="sizeRow"><label for="fs">文字サイズ <output id="fsVal"></output></label><button onclick="stepSize('fs',-1)">−</button><input id="fs" type="range" min="10" max="48" oninput="changeSize('fs',+this.value)"><button onclick="stepSize('fs',1)">＋</button></div><div class="sizeRow"><label for="lw">線の太さ <output id="lwVal"></output></label><button onclick="stepSize('lw',-1)">−</button><input id="lw" type="range" min="1" max="8" oninput="changeSize('lw',+this.value)"><button onclick="stepSize('lw',1)">＋</button></div></section><dialog id="order"><h3>不備の並び順</h3><p>上下ボタンで順番を変更してください。</p><div id="orderRows"></div><button onclick="finishReport()">確定して出力</button> <button onclick="$('order').close()">取消</button></dialog><dialog id="edit"><div class="editHead"><h3>不備入力</h3><span id="editLabel" class="subtle">設備名・不備詳細</span></div>
+<div class="editBody">
+<div class="inputCol">
+<div class="equipmentRow"><label for="equipmentChoice">設備名</label><select id="equipmentChoice" onchange="chooseEquipment()"></select><input id="equipment" placeholder="設備名を直接入力" inputmode="text" lang="ja" hidden></div>
+<div class="resultHeading"><label for="commentPreview">入力結果</label><div class="resultTools"><button type="button" onclick="removeWord()">1語戻す</button><button type="button" onclick="clearComment()">クリア</button></div></div>
+<button type="button" id="commentPreview" aria-label="不備詳細を文字入力" onclick="showInputTab('text',true)">右側のボタンで入力</button>
+</div>
+<div class="wordsCol">
+<div id="inputTabs" role="tablist" aria-label="入力切替"><button id="tab-device" data-input="device" role="tab" autofocus onclick="showInputTab('device')">機器</button><button id="tab-defect" data-input="defect" role="tab" onclick="showInputTab('defect')">不備</button><button id="tab-number" data-input="number" role="tab" onclick="showInputTab('number')">数字</button><button id="tab-text" data-input="text" role="tab" onclick="showInputTab('text',true)">文字入力</button></div>
+<div class="inputPanels">
+<div id="quickWords"><div id="deviceWords" class="wordGroup" role="tabpanel" aria-label="機器名称"></div><div id="defectWords" class="wordGroup" role="tabpanel" aria-label="不備内容" hidden></div></div>
+<div id="numberPanel" role="tabpanel" aria-label="数字入力" hidden><div id="numberKeys" class="wordGroup"></div></div>
+<div id="textPanel" role="tabpanel" aria-label="文字入力" hidden><textarea id="comment" inputmode="text" lang="ja" autocapitalize="off" spellcheck="false" placeholder="日本語・英字・自由入力" oninput="refreshComment()"></textarea><button type="button" id="hideKeyboard" onclick="finishTyping()">キーボードを閉じる</button></div>
+</div></div></div>
+<div id="editActions"><button onclick="cancelEdit()">取消</button><button id="numberDone" type="button" hidden>数字確定</button><button onclick="commit(true)">保存＋写真</button><button class="primary" onclick="commit()">保存</button></div></dialog>
+<dialog id="itemMenu"><h3>不備情報</h3><div class="menuGrid"><button class="primary" onclick="$('itemMenu').close();openEdit(selected)">コメント編集</button><button onclick="$('itemMenu').close();photoFor(selected)">写真撮影・追加</button><button onclick="showItemPhotos()">撮影済み写真</button><button class="danger" onclick="$('itemMenu').close();removeItem()">削除</button></div><div class="bottom"><button onclick="$('itemMenu').close()">閉じる</button></div></dialog>
 <dialog id="itemPhotos"><div id="itemPhotoList"></div><button onclick="$('itemPhotos').close()">閉じる</button></dialog><dialog id="scanDialog"><h3>書類スキャン</h3><p id="scanHint">四隅の丸を図面の角に合わせてください。</p><canvas id="scanCanvas"></canvas><button onclick="scanReset()">四隅をリセット</button><button onclick="scanAccept()">補正して追加</button><button onclick="$('scanDialog').close()">取消</button></dialog><input hidden type="file" id="scanFile" accept="image/*" capture="environment"><input hidden type="file" id="file"><input hidden type="file" id="camera" accept="image/*" capture="environment"><div id="reports"></div><script>
 const $=id=>document.getElementById(id),board=$('board'),menu=$('menu'),edit=$('edit'),viewport=$('viewport');let state={name:'',plan:'',items:[],custom:[],next:1,w:1200,h:850},prefs={shape:'circle',color:'#c62828',size:24,font:18,line:3},mode='move',selected=null,history=[],db,ready=false;let sizeId=null;const palette=['#c62828','#1754b4','#18733b','#7928a0','#c65b09'];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function cloneState(st){return {...st,pages:(st.pages||[]).map(p=>({...p})),items:(st.items||[]).map(i=>({...i,photos:(i.photos||[]).map(p=>({...p}))})),custom:(st.custom||[]).map(c=>({...c})),outputs:st.outputs?[...st.outputs]:undefined}}
 function snapshot(){history.push(cloneState(state));if(history.length>20)history.shift()}
-function undo(){if(history.length){let old=state.page,w=state.w,h=state.h;state=history.pop();setMode('move');render();if(old!==state.page||w!==state.w||h!==state.h)fitPlan();save()}}
+function undo(){if(history.length){let old=state.page,w=state.w,h=state.h;state=history.pop();setMode(mode==='adjust'?'adjust':'move');render();if(old!==state.page||w!==state.w||h!==state.h)fitPlan();save()}}
 const toolDialog=$('toolDialog');
 const view={x:0,y:0,z:1};let viewFrame=0,viewSized=false,fitZ=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -91,20 +189,23 @@ function limitView(){let r=viewportRect(),w=state.w*view.z,h=state.h*view.z;
 function applyView(){if(viewFrame)return;viewFrame=requestAnimationFrame(()=>{viewFrame=0;board.style.transform='translate3d('+view.x+'px,'+view.y+'px,0) scale('+view.z+')'})}
 function fitPlan(){if(!state.pages?.length)return;let r=viewportRect();fitZ=computeFit();view.z=fitZ;view.x=(r.width-state.w*view.z)/2;view.y=(r.height-state.h*view.z)/2;viewSized=true;applyView()}
 function pageUI(){const n=state.pages.length;board.toggleAttribute('hidden',!n);$('empty').hidden=!!n;$('pageSwipe').textContent=n?(state.page+1)+' / '+n:'0 / 0';$('prev').disabled=state.page<=0;$('next').disabled=state.page>=n-1;$('fitBtn').disabled=!n;$('listBtn').disabled=!n;document.querySelector('[aria-label="図面回転"]').disabled=!n}
-function setMode(m){mode=m;if(m==='move'){selected=null;sizeId=null}toolbar()}
+function setMode(m){mode=m;selected=null;sizeId=null;if(!$('sizes').hidden)syncSizes();toolbar()}
+function openMenu(){document.activeElement?.blur();if(!menu.open){menu.showModal();$('menuClose').focus({preventScroll:true})}}
+function closeMenu(){if(menu.contains(document.activeElement))document.activeElement.blur();menu.close()}
 function openTools(){toolDialog.showModal()}
-function startAdjust(){mode='adjust';toolbar()}
+function startAdjust(){closeSizes();setMode('adjust')}
 function toolbar(){
+ $('undoBtn').disabled=history.length===0;
  document.querySelectorAll('[data-sh]').forEach(b=>b.classList.toggle('active',mode==='place'&&b.dataset.sh===prefs.shape));
- $('move').classList.toggle('active',mode==='move');$('colorbtn').style.color=prefs.color;
+ $('move').classList.toggle('active',mode==='move');$('adjustBtn').classList.toggle('active',mode==='adjust');board.classList.toggle('adjusting',mode==='adjust');
  const symbols={circle:'○',square:'□',dot:'●'};
- $('modeBtn').textContent=mode==='place'?((symbols[prefs.shape]||'図形')+' 配置 ▾'):mode==='adjust'?'位置調整 ▾':'✋ 移動 ▾';
- $('modeBtn').classList.toggle('active',mode!=='move');
- $('modeHint').textContent=mode==='place'?'図面をタップして1件登録':mode==='adjust'?'図形・コメントをドラッグ｜完了後「移動」':'ドラッグで移動・2本指で拡大／縮小';
- $('colors').innerHTML=palette.map(c=>'<button aria-label="色 '+c+'" style="width:44px;background:'+c+';border:'+(prefs.color===c?'3px solid #111':'2px solid white')+'" onclick="prefs.color=\''+c+'\';toolbar();save();$(\'colorDialog\').close()"></button>').join('');
+ $('modeBtn').textContent=mode==='place'?((symbols[prefs.shape]||'図形')+' 配置 ▾'):mode==='adjust'?'位置調整中 ▾':'図形 ▾';
+ $('modeBtn').classList.toggle('active',mode==='place');$('modeBtn').classList.toggle('adjustMode',mode==='adjust');$('modeHint').classList.toggle('adjustMode',mode==='adjust');
+ $('modeHint').textContent=mode==='place'?'図面をタップして1件登録':mode==='adjust'?'どの図形・コメントも直接ドラッグ｜終わったら「閲覧」':'閲覧中｜ドラッグで移動・2本指で拡大／縮小';
+
 }
 document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{prefs.shape=b.dataset.sh;selected=null;sizeId=null;setMode('place');toolDialog.close();save()});
-function syncViewport(){const vv=window.visualViewport;let h=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty('--view-h',h+'px');document.documentElement.style.setProperty('--view-top',(vv?.offsetTop||0)+'px')}
+function syncViewport(){const vv=window.visualViewport;let h=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty('--view-h',h+'px');document.documentElement.style.setProperty('--view-top',(vv?.offsetTop||0)+'px');document.documentElement.classList.toggle('keyboard-open',!!vv&&vv.height<window.innerHeight-85)}
 syncViewport();window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);
 let lastW=0,lastH=0;new ResizeObserver(()=>{const r=viewportRect();if(!lastW){lastW=r.width;lastH=r.height;return}
  const widthChanged=Math.abs(r.width-lastW)>3, heightChanged=Math.abs(r.height-lastH)>3;lastW=r.width;lastH=r.height;
@@ -112,6 +213,18 @@ let lastW=0,lastH=0;new ResizeObserver(()=>{const r=viewportRect();if(!lastW){la
 }).observe(viewport);
 function point(e){let r=viewportRect();return{x:(e.clientX-r.left-view.x)/view.z,y:(e.clientY-r.top-view.y)/view.z}}
 function inPlan(p){return p.x>=0&&p.x<=state.w&&p.y>=0&&p.y<=state.h}
+function findNearbyMark(p){
+ const px=20/Math.max(.025,view.z), candidates=[];
+ for(const i of state.items){if(i.page!==state.page)continue;
+  const sd=Math.max(0,Math.hypot(p.x-i.x,p.y-i.y)-Math.max(i.size/2,4));
+  if(sd<=px)candidates.push({i,part:'shape',d:sd});
+  const s=commentLayout(i);if(!s.lines.length)continue;
+  const dx=Math.max(i.cx-p.x,0,p.x-i.cx-s.w),dy=Math.max(i.cy-p.y,0,p.y-i.cy-s.h);
+  const cd=Math.hypot(dx,dy);if(cd<=px)candidates.push({i,part:'comment',d:cd});
+ }
+ candidates.sort((a,b)=>a.d-b.d);return candidates[0]||null;
+}
+
 let contacts=new Map(),gesture=null,pinch=null,multi=false,lastTap=null,dragFrame=0,dragItem=null;
 function metrics(){let [a,b]=[...contacts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
 function repaintMark(i){
@@ -129,14 +242,14 @@ viewport.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;if(!state.pages.length||!ready)return;
  e.preventDefault();contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});viewport.setPointerCapture(e.pointerId);
  if(contacts.size===2){beginPinch();return}if(contacts.size>2||multi)return;
- let el=e.target.closest?.('[data-id]'),i=el&&state.items.find(x=>x.id===+el.dataset.id);
- gesture={pid:e.pointerId,x:e.clientX,y:e.clientY,px:view.x,py:view.y,part:el?.dataset.part,i,p:point(e),moved:false,markMoved:false,historyAdded:false};
+ let el=e.target.closest?.('[data-id]'),i=el&&state.items.find(x=>x.id===+el.dataset.id),part=el?.dataset.part,p=point(e);if(!i&&(mode==='adjust'||!$('sizes').hidden)){const hit=findNearbyMark(p);if(hit){i=hit.i;part=hit.part}}
+ gesture={pid:e.pointerId,x:e.clientX,y:e.clientY,px:view.x,py:view.y,part,i,p,moved:false,markMoved:false,historyAdded:false};
 });
 viewport.addEventListener('pointermove',e=>{
  if(!contacts.has(e.pointerId))return;contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(multi){if(pinch&&contacts.size===2){let m=metrics(),r=viewportRect();view.z=clamp(pinch.z*m.d/Math.max(1,pinch.d),Math.max(.025,fitZ*.6),Math.max(5,fitZ));view.x=m.x-r.left-pinch.ax*view.z;view.y=m.y-r.top-pinch.ay*view.z;limitView();applyView()}return}
  let g=gesture;if(!g||g.pid!==e.pointerId)return;let dx=e.clientX-g.x,dy=e.clientY-g.y;
- if(!g.moved&&Math.hypot(dx,dy)>8){g.moved=true;if(mode==='adjust'&&g.i&&g.i.id===selected){snapshot();g.historyAdded=true;g.markMoved=true;g.original={x:g.i.x,y:g.i.y,cx:g.i.cx,cy:g.i.cy}}}
+ if(!g.moved&&Math.hypot(dx,dy)>(mode==='adjust'&&g.i?4:8)){g.moved=true;if(mode==='adjust'&&g.i&&$('sizes').hidden){snapshot();g.historyAdded=true;g.markMoved=true;g.original={x:g.i.x,y:g.i.y,cx:g.i.cx,cy:g.i.cy}}}
  if(!g.moved)return;if(g.markMoved){let p=point(e),i=g.i,o=g.original;if(g.part==='shape'){i.x=clamp(o.x+p.x-g.p.x,0,state.w);i.y=clamp(o.y+p.y-g.p.y,0,state.h)}else{let s=commentLayout(i);i.cx=clamp(o.cx+p.x-g.p.x,0,Math.max(0,state.w-s.w));i.cy=clamp(o.cy+p.y-g.p.y,0,Math.max(0,state.h-s.h))}scheduleMark(i)}else{view.x=g.px+dx;view.y=g.py+dy;limitView();applyView()}
 });
 let opening=false, tapGuardUntil=0;
@@ -145,16 +258,30 @@ document.addEventListener('click',e=>{if(performance.now()<tapGuardUntil&&e.targ
 function endPointer(e,cancelled){if(!contacts.has(e.pointerId))return;contacts.delete(e.pointerId);if(multi){if(contacts.size===2){let m=metrics(),r=viewportRect();pinch={...m,z:view.z,ax:(m.x-r.left-view.x)/view.z,ay:(m.y-r.top-view.y)/view.z}}else pinch=null;if(!contacts.size)multi=false;return}
  let g=gesture;gesture=null;if(!g||g.pid!==e.pointerId)return;
  if(cancelled){if(g.markMoved){Object.assign(g.i,g.original);finishDrag();repaintMark(g.i);if(g.historyAdded)history.pop()}return}
- if(g.moved){if(g.markMoved){finishDrag();save()}return}
- if(g.i){if(!$('sizes').hidden){sizeId=g.i.id;syncSizes();return}selected=g.i.id;mode='move';toolbar();afterTap(()=>{$('itemMenu').showModal()});return}
- if(!$('sizes').hidden)return;let p=point(e);if(mode==='place'&&inPlan(p)){afterTap(()=>newDraft(p));return}if(mode==='adjust')setMode('move');
+ if(g.moved){if(g.markMoved){finishDrag();toolbar();save()}return}
+ if(g.i){if(!$('sizes').hidden){sizeId=g.i.id;syncSizes();return}if(mode==='adjust')return;selected=g.i.id;mode='move';toolbar();afterTap(()=>{$('itemMenu').showModal()});return}
+ if(!$('sizes').hidden){sizeId=null;syncSizes();return}let p=point(e);if(mode==='place'&&inPlan(p)){afterTap(()=>newDraft(p));return}
 }
 viewport.addEventListener('pointerup',e=>endPointer(e,false));viewport.addEventListener('pointercancel',e=>endPointer(e,true));
 viewport.addEventListener('lostpointercapture',e=>{if(contacts.has(e.pointerId))endPointer(e,true)});
 viewport.addEventListener('wheel',e=>{if(!state.pages.length)return;e.preventDefault();let r=viewportRect(),ax=(e.clientX-r.left-view.x)/view.z,ay=(e.clientY-r.top-view.y)/view.z;view.z=clamp(view.z*Math.exp(-e.deltaY*.002),Math.max(.025,fitZ*.6),Math.max(5,fitZ));view.x=e.clientX-r.left-ax*view.z;view.y=e.clientY-r.top-ay*view.z;limitView();applyView()},{passive:false});
-function normalize(){if(!state.pages){state.pages=state.plan?[{image:state.plan,w:state.w,h:state.h,name:"図面 1"}]:[];state.page=0;}state.page=Math.max(0,Math.min(state.pages.length-1,state.page||0));for(let i of state.items){if(i.page==null)i.page=0;if(i.place){i.comment=[i.place,i.comment].filter(Boolean).join("\n");i.place="";}i.equipment??="";}}function switchPage(n){normalize();if(n<0||n>=state.pages.length)return;state.page=n;setMode('move');render();fitPlan();save()}
-const measureCtx=document.createElement('canvas').getContext('2d');function commentLayout(i){const font=Number(i.font)||18,pad=8;measureCtx.font=font+'px system-ui';const measure=t=>measureCtx.measureText(t).width;const limit=Math.max(font*6,Math.min(state.w-2*pad-8,font*22));const lines=[];for(const value of [i.equipment,i.comment,i.photos.map(p=>'写真'+p.n).join(' / ')]){if(!value)continue;for(const paragraph of String(value).split(/\r?\n/)){let line='';for(const ch of Array.from(paragraph)){if(line&&measure(line+ch)>limit){lines.push(line);line='';}line+=ch;}lines.push(line);}}return {lines,w:Math.ceil(Math.max(font*3,...lines.map(measure))+2*pad+4),h:Math.ceil(lines.length*font*1.3+2*pad)};}function render(){normalize();let pg=state.pages[state.page];if(pg){state.plan=pg.image;state.w=pg.w;state.h=pg.h;}pageUI();$('pageSwipe').title=pg?.name||'';board.setAttribute('viewBox',`0 0 ${state.w} ${state.h}`);board.setAttribute('width',state.w);board.setAttribute('height',state.h);board.innerHTML=(state.plan?`<image href="${esc(state.plan)}" width="${state.w}" height="${state.h}"/>`:'')+state.items.filter(i=>i.page===state.page).map(i=>{let s=i.size,c=i.color,{lines,w,h}=commentLayout(i);let shape=i.shape==='square'?`<rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" fill="none"/>`:i.shape==='dot'?`<circle r="${s/4}" fill="${c}"/>`:i.shape==='circle'?`<circle r="${s/2}" fill="none"/>`:`<image href="${esc(i.image)}" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}"/>`;return `<g data-annotation="${i.id}"><line style="display:${lines.length?'inline':'none'}" x1="${i.x}" y1="${i.y}" x2="${i.cx}" y2="${i.cy+h/2}" stroke="${c}" stroke-width="${i.line}"/><g data-id="${i.id}" data-part="shape" transform="translate(${i.x} ${i.y})" stroke="${c}" stroke-width="${i.line}"><circle r="${Math.max(s/2+8,18)}" fill="transparent" stroke="none"/>${shape}</g><g style="display:${lines.length?'inline':'none'}" data-id="${i.id}" data-part="comment" transform="translate(${i.cx} ${i.cy})"><rect width="${w}" height="${h}" fill="white" stroke="${c}" stroke-width="${i.line}"/><text fill="${c}" font-family="system-ui" xml:space="preserve" font-size="${i.font}" x="8" y="${i.font+5}">${lines.map((t,n)=>`<tspan x="8" dy="${n?i.font*1.3:0}">${esc(t)}</tspan>`).join('')}</text></g></g>`}).join('');$('property').value=state.name;for(let k of ['drawing','photos','list'])$('out'+k).checked=k!=='photos'&&(state.outputs||['drawing','list']).includes(k);syncSizes();toolbar();applyView()}
-function sizeItem(){return state.items.find(i=>i.id===sizeId&&i.page===state.page)}function openSizes(){sizeId=state.items.some(i=>i.id===selected&&i.page===state.page)?selected:null;$('sizes').hidden=false;document.body.classList.add('sizing');snapshot();syncSizes()}function closeSizes(){$('sizes').hidden=true;document.body.classList.remove('sizing');sizeId=null;save()}function syncSizes(){let i=sizeItem(),v=i||prefs;for(let [id,k] of [['sz','size'],['fs','font'],['lw','line']]){$(id).value=v[k];$(id+'Val').textContent=v[k]}$('sizeTarget').textContent=i?'配置済み図形を調整中（別の図形をタップで切替）':'次に配置する図形の設定（図面の図形をタップで個別調整）';let c=v.color,sz=v.size*.65,f=v.font*.65,shape=v.shape==='square'?`<rect x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}" fill="none"/>`:v.shape==='dot'?`<circle r="${sz/4}" fill="${c}"/>`:v.shape==='circle'?`<circle r="${sz/2}" fill="none"/>`:`<image href="${esc(v.image||state.custom.find(x=>x.id===v.shape)?.image||'')}" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}"/>`;let w=f*7+16,h=f*2.6+12;$('sizePreview').innerHTML=`<g stroke="${c}" stroke-width="${v.line*.65}"><path d="M48 65L105 45H120" fill="none"/><g transform="translate(48 65)">${shape}</g><rect x="120" y="${45-h/2}" width="${w}" height="${h}" fill="white"/></g><g fill="${c}" font-size="${f}"><text x="128" y="${45-h/2+f+5}">設備名</text><text x="128" y="${45-h/2+f*2.3+5}">不備詳細</text></g>`}function changeSize(id,n){let k={sz:'size',fs:'font',lw:'line'}[id],i=sizeItem();if(i){i[k]=n;clampComment(i)}else prefs[k]=n;render();save()}function stepSize(id,d){let e=$(id);changeSize(id,Math.max(+e.min,Math.min(+e.max,+e.value+d)))}function showStatus(t,bad=false){$('status').textContent=t;$('status').classList.toggle('error',bad)}
+function normalize(){if(!state.pages){state.pages=state.plan?[{image:state.plan,w:state.w,h:state.h,name:"図面 1"}]:[];state.page=0;}state.page=Math.max(0,Math.min(state.pages.length-1,state.page||0));for(let i of state.items){if(i.page==null)i.page=0;if(i.place){i.comment=[i.place,i.comment].filter(Boolean).join("\n");i.place="";}i.equipment??="";}}function switchPage(n){normalize();if(n<0||n>=state.pages.length)return;state.page=n;setMode(mode==='adjust'?'adjust':'move');render();fitPlan();save()}
+const measureCtx=document.createElement('canvas').getContext('2d');
+function commentLayout(i){
+ const font=Number(i.font)||18,pad=8;measureCtx.font=font+'px system-ui';const measure=t=>measureCtx.measureText(t).width;
+ const limit=Math.max(font*6,Math.min(state.w-2*pad-8,font*22));const lines=[];let photoLineCount=0;
+ const fields=[{value:(i.photos||[]).map(p=>'写真'+p.n).join(' / '),photo:true},{value:i.equipment},{value:i.comment}];
+ for(const f of fields){if(!f.value)continue;const before=lines.length;for(const paragraph of String(f.value).split(/\r?\n/)){let line='';for(const ch of Array.from(paragraph)){if(line&&measure(line+ch)>limit){lines.push(line);line=''}line+=ch}lines.push(line)}if(f.photo)photoLineCount=lines.length-before}
+ return {lines,photoLineCount,w:Math.ceil(Math.max(font*3,...lines.map(measure))+2*pad+4),h:Math.ceil(lines.length*font*1.3+2*pad)};
+}
+function render(){normalize();let pg=state.pages[state.page];if(pg){state.plan=pg.image;state.w=pg.w;state.h=pg.h;}pageUI();$('pageSwipe').title=pg?.name||'';board.setAttribute('viewBox',`0 0 ${state.w} ${state.h}`);board.setAttribute('width',state.w);board.setAttribute('height',state.h);board.innerHTML=(state.plan?`<image href="${esc(state.plan)}" width="${state.w}" height="${state.h}"/>`:'')+state.items.filter(i=>i.page===state.page).map(i=>{let s=i.size,c=i.color,{lines,photoLineCount,w,h}=commentLayout(i);let photoColor=c.toLowerCase()==='#1754b4'?'#7928a0':'#1754b4';let shape=i.shape==='square'?`<rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" fill="none"/>`:i.shape==='dot'?`<circle r="${s/4}" fill="${c}"/>`:i.shape==='circle'?`<circle r="${s/2}" fill="none"/>`:`<image href="${esc(i.image)}" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}"/>`;return `<g data-annotation="${i.id}"><line style="display:${lines.length?'inline':'none'}" x1="${i.x}" y1="${i.y}" x2="${i.cx}" y2="${i.cy+h/2}" stroke="${c}" stroke-width="${i.line}"/><g data-id="${i.id}" data-part="shape" transform="translate(${i.x} ${i.y})" stroke="${c}" stroke-width="${i.line}"><circle r="${Math.max(s/2+8,18)}" fill="transparent" stroke="none"/>${shape}</g><g style="display:${lines.length?'inline':'none'}" data-id="${i.id}" data-part="comment" transform="translate(${i.cx} ${i.cy})"><rect width="${w}" height="${h}" fill="white" stroke="${c}" stroke-width="${i.line}"/><text fill="${c}" font-family="system-ui" xml:space="preserve" font-size="${i.font}" x="8" y="${i.font+5}">${lines.map((t,n)=>`<tspan x="8" dy="${n?i.font*1.3:0}" fill="${n<photoLineCount?photoColor:c}"${n<photoLineCount?' font-weight="700"':''}>${esc(t)}</tspan>`).join('')}</text></g></g>`}).join('');$('property').value=state.name;for(let k of ['drawing','photos','list'])$('out'+k).checked=k!=='photos'&&(state.outputs||['drawing','list']).includes(k);syncSizes();toolbar();applyView()}
+let sizeSessionChanged=false;
+function sizeItem(){return state.items.find(i=>i.id===sizeId&&i.page===state.page)}
+function openSizes(){setMode('move');sizeId=null;sizeSessionChanged=false;$('sizes').hidden=false;document.body.classList.add('sizing');syncSizes()}
+function closeSizes(){if($('sizes').hidden)return;$('sizes').hidden=true;document.body.classList.remove('sizing');sizeId=null;save()}
+function beforeSizeChange(){if(!sizeSessionChanged){snapshot();sizeSessionChanged=true}}
+function changeColor(c){let i=sizeItem();if((i||prefs).color===c)return;if(i)beforeSizeChange();if(i)i.color=c;else prefs.color=c;render();save()}
+function syncSizes(){let i=sizeItem(),v=i||prefs;$('colors').replaceChildren();for(const c of palette){const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','色 '+c);b.setAttribute('aria-pressed',String(v.color===c));b.onclick=()=>changeColor(c);$('colors').append(b)}for(let [id,k] of [['sz','size'],['fs','font'],['lw','line']]){$(id).value=v[k];$(id+'Val').textContent=v[k]}$('sizeTarget').textContent=i?'選択中の図形の色・サイズ（別の図形をタップで切替）':'新しい図形の設定｜既存図形は図面上でタップして選択';let c=v.color,sz=v.size*.65,f=v.font*.65,shape=v.shape==='square'?`<rect x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}" fill="none"/>`:v.shape==='dot'?`<circle r="${sz/4}" fill="${c}"/>`:v.shape==='circle'?`<circle r="${sz/2}" fill="none"/>`:`<image href="${esc(v.image||state.custom.find(x=>x.id===v.shape)?.image||'')}" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}"/>`;let w=f*7+16,h=f*2.6+12;$('sizePreview').innerHTML=`<g stroke="${c}" stroke-width="${v.line*.65}"><path d="M48 65L105 45H120" fill="none"/><g transform="translate(48 65)">${shape}</g><rect x="120" y="${45-h/2}" width="${w}" height="${h}" fill="white"/></g><g fill="${c}" font-size="${f}"><text x="128" y="${45-h/2+f+5}">設備名</text><text x="128" y="${45-h/2+f*2.3+5}">不備詳細</text></g>`}function changeSize(id,n){let k={sz:'size',fs:'font',lw:'line'}[id],i=sizeItem();if(i){beforeSizeChange();i[k]=n;clampComment(i)}else prefs[k]=n;render();save()}function stepSize(id,d){let e=$(id);changeSize(id,Math.max(+e.min,Math.min(+e.max,+e.value+d)))}function showStatus(t,bad=false){$('status').textContent=t;$('status').classList.toggle('error',bad)}
 function save(){return new Promise(resolve=>{if(!db||!ready){showStatus('端末保存不可',true);resolve(false);return}try{showStatus('端末保存中…');let t=db.transaction('data','readwrite');t.objectStore('data').put({state,prefs},'current');t.oncomplete=()=>{showStatus('端末保存済み｜'+(state.name||'物件未設定'));resolve(true)};t.onabort=t.onerror=()=>{showStatus('端末保存失敗：控えを書き出してください',true);resolve(false)}}catch(e){showStatus('端末保存失敗',true);resolve(false)}})}
 async function manualSave(){if(await save())alert('この端末に保存しました。社内共有先には送信されていません。');else alert('端末保存に失敗しました。作業メニューの控えを書き出してください。')}
 let req;const storageName=location.pathname.includes('/v12-test/')?'defect-report-v12-test':'defect-report-v1';
@@ -164,12 +291,40 @@ req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data'
 req.onerror=()=>{ready=true;showStatus('端末保存不可',true)}}
 let draft=null,isNew=false,photoTarget=null,photoBusy=false;
 function newDraft(p){let id=Math.max(0,...state.items.map(i=>i.id))+1;let i={id,page:state.page,x:p.x,y:p.y,cx:clamp(p.x+45,0,Math.max(0,state.w-140)),cy:Math.max(0,p.y-45),shape:prefs.shape,image:state.custom.find(c=>c.id===prefs.shape)?.image,color:prefs.color,size:prefs.size,font:prefs.font,line:prefs.line,equipment:'',place:'',comment:'',photos:[]};editDraft(i,true)}
-function editDraft(i,fresh){draft={...i,photos:[...(i.photos||[])]};isNew=fresh;selected=i.id;$('comment').value=i.comment||'';let name=i.equipment||'';$('equipment').value=name;$('equipmentChoice').value=name?(equipmentNames.includes(name)?name:'その他（手入力）'):'';$('equipment').hidden=$('equipmentChoice').value!=='その他（手入力）';$('editLabel').textContent=fresh?'新規登録':'登録済みの不備を編集';edit.showModal();edit.querySelector('.editBody').scrollTop=0;}
+function editDraft(i,fresh){draft={...i,photos:[...(i.photos||[])]};isNew=fresh;selected=i.id;$('comment').value=i.comment||'';let name=i.equipment||'';$('equipment').value=name;$('equipmentChoice').value=name?(equipmentNames.includes(name)?name:'その他（手入力）'):'';$('equipment').hidden=$('equipmentChoice').value!=='その他（手入力）';$('editLabel').textContent=fresh?'新規登録':'登録済みの不備を編集';refreshComment();showInputTab('device');edit.showModal();$('tab-device').focus({preventScroll:true});edit.querySelector('.inputCol').scrollTop=0;}
 function openEdit(id){let i=state.items.find(x=>x.id===id);if(i)editDraft(i,false)}
 function chooseEquipment(){let v=$('equipmentChoice').value;if(v==='その他（手入力）'){$('equipment').hidden=false;$('equipment').value='';$('equipment').focus()}else{$('equipment').hidden=true;$('equipment').value=v}}
-function removeWord(){$('comment').value=$('comment').value.trimEnd().split(/\s+/).slice(0,-1).join(' ')}
-function clearComment(){if($('comment').value&&confirm('不備詳細をクリアしますか？'))$('comment').value=''}
-function cancelEdit(){draft=null;isNew=false;edit.close();setMode('move')}
+let inputTab='device',numberLead=true,beforeNumber='defect';
+function refreshComment(){const t=$('comment').value,p=$('commentPreview');p.textContent=t||'右側のボタンで入力／ここをタップして文字入力';p.classList.toggle('empty',!t);p.scrollTop=p.scrollHeight}
+function showInputTab(key,type=false){
+ if(key!=='text'&&document.activeElement===$('comment'))document.activeElement.blur();
+ if(key==='number'&&inputTab!=='number'){numberLead=true;beforeNumber=(inputTab==='device'||inputTab==='defect')?inputTab:'defect'}inputTab=key;$('numberDone').hidden=key!=='number';
+ for(const b of document.querySelectorAll('[data-input]')){const a=b.dataset.input===key;b.setAttribute('aria-selected',String(a));b.classList.toggle('active',a)}
+ $('quickWords').hidden=key!=='device'&&key!=='defect';$('deviceWords').hidden=key!=='device';$('defectWords').hidden=key!=='defect';$('numberPanel').hidden=key!=='number';$('textPanel').hidden=key!=='text';edit.querySelector('.inputPanels').scrollTop=0;
+ if(key==='text'&&type){let t=$('comment');t.inputMode='text';t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)}
+}
+function reliableTap(button,action){
+ let contact=null,delayed=null,lastFallback=0;
+ function clear(){if(delayed){clearTimeout(delayed);delayed=null}contact=null}
+ button.addEventListener('pointerdown',e=>{clear();lastFallback=0;if(e.pointerType==='touch'&&!button.disabled)contact={id:e.pointerId,x:e.clientX,y:e.clientY}});
+ button.addEventListener('pointercancel',clear);
+ button.addEventListener('pointerup',e=>{if(!contact||contact.id!==e.pointerId||Math.hypot(e.clientX-contact.x,e.clientY-contact.y)>12||button.disabled){clear();return}
+  // Standard trusted click is preferred. Only fall back if it never arrives.
+  delayed=setTimeout(()=>{contact=null;delayed=null;if(!button.disabled&&!button.hidden){lastFallback=performance.now();action()}},350)
+ });
+ button.addEventListener('click',e=>{clear();if(performance.now()-lastFallback<500&&lastFallback){e.preventDefault();e.stopImmediatePropagation();return}if(!button.disabled)action()});
+}
+reliableTap($('undoBtn'),()=>undo());reliableTap($('numberDone'),()=>confirmNumber());
+
+function confirmNumber(){showInputTab(beforeNumber);refreshComment()}
+function appendWord(w){let t=$('comment');t.value=(t.value.trimEnd()?t.value.trimEnd()+' ':'')+w;refreshComment()}
+function appendNumber(k){let t=$('comment');if(k==='⌫'){t.value=Array.from(t.value).slice(0,-1).join('');refreshComment();return}if(k==='空白'){t.value=t.value.trimEnd()+' ';numberLead=false;refreshComment();return}
+ if(numberLead){if(t.value&&!/[\s\d.\-]$/.test(t.value))t.value+=' ';numberLead=false}t.value+=k;refreshComment()}
+function finishTyping(){$('comment').blur();$('tab-text').focus({preventScroll:true});refreshComment()}
+function removeWord(){$('comment').value=$('comment').value.trimEnd().split(/\s+/).slice(0,-1).join(' ');refreshComment()}
+function clearComment(){if($('comment').value&&confirm('不備詳細をクリアしますか？')){$('comment').value='';refreshComment()}}
+
+function cancelEdit(){document.activeElement?.blur();draft=null;isNew=false;edit.close();setMode('move')}
 edit.addEventListener('cancel',e=>{e.preventDefault();cancelEdit()});
 function clampComment(i){let s=commentLayout(i);i.cx=clamp(i.cx,0,Math.max(0,state.w-s.w));i.cy=clamp(i.cy,0,Math.max(0,state.h-s.h))}
 function commit(addPhoto=false){
@@ -177,7 +332,7 @@ function commit(addPhoto=false){
  if(!equipment&&!comment){alert('設備名または不備詳細を入力してください。');return}
  snapshot();let id=draft.id;draft.equipment=equipment;draft.comment=comment;clampComment(draft);
  if(isNew)state.items.push(draft);else{let n=state.items.findIndex(i=>i.id===id);if(n<0){cancelEdit();return}state.items[n]=draft}
- draft=null;isNew=false;edit.close();setMode('move');render();
+ draft=null;isNew=false;document.activeElement?.blur();edit.close();setMode('move');render();
  // Commit the annotation before opening the camera; canceling capture does not lose text.
  save();if(addPhoto)photoFor(id)
 }
@@ -196,4 +351,7 @@ function scanPoint(e){let r=sc.getBoundingClientRect();return [Math.max(0,Math.m
 sc.onpointerdown=e=>{let p=scanPoint(e);scanDrag=corners.map(q=>Math.hypot(q[0]-p[0],q[1]-p[1])).reduce((a,b,i,arr)=>b<arr[a]?i:a,0);sc.setPointerCapture(e.pointerId)};sc.onpointermove=e=>{if(scanDrag>=0){corners[scanDrag]=scanPoint(e);scanDraw()}};sc.onpointerup=sc.onpointercancel=()=>scanDrag=-1;
 async function scanAccept(){try{let src=document.createElement('canvas'),scale=Math.min(1,2600/Math.max(scanImage.width,scanImage.height));src.width=Math.round(scanImage.width*scale);src.height=Math.round(scanImage.height*scale);let cx=src.getContext('2d');cx.drawImage(scanImage,0,0,src.width,src.height);let q=corners.map(([x,y])=>[x*(src.width-1),y*(src.height-1)]),[a,b,c,d]=q,dist=(p,r)=>Math.hypot(p[0]-r[0],p[1]-r[1]);let cross=(p,r,t)=>(r[0]-p[0])*(t[1]-r[1])-(r[1]-p[1])*(t[0]-r[0]);if(q.some((p,i)=>cross(p,q[(i+1)%4],q[(i+2)%4])<=0))throw Error('四隅を順番に合わせてください');let out=document.createElement('canvas');out.width=Math.max(1,Math.round(Math.max(dist(a,b),dist(d,c))));out.height=Math.max(1,Math.round(Math.max(dist(a,d),dist(b,c))));let dx1=b[0]-c[0],dx2=d[0]-c[0],dx3=a[0]-b[0]+c[0]-d[0],dy1=b[1]-c[1],dy2=d[1]-c[1],dy3=a[1]-b[1]+c[1]-d[1],det=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/det,h=(dx1*dy3-dx3*dy1)/det;if(!Number.isFinite(g+h))throw Error('四隅を調整してください');let raw=cx.getImageData(0,0,src.width,src.height).data,oc=out.getContext('2d'),od=oc.createImageData(out.width,out.height);for(let y=0;y<out.height;y++)for(let x=0;x<out.width;x++){let u=x/Math.max(1,out.width-1),v=y/Math.max(1,out.height-1),z=1+g*u+h*v,px=Math.max(0,Math.min(src.width-1,Math.round((a[0]+(b[0]-a[0]+g*b[0])*u+(d[0]-a[0]+h*d[0])*v)/z))),py=Math.max(0,Math.min(src.height-1,Math.round((a[1]+(b[1]-a[1]+g*b[1])*u+(d[1]-a[1]+h*d[1])*v)/z))),i=(y*out.width+x)*4,j=(py*src.width+px)*4;od.data[i]=raw[j];od.data[i+1]=raw[j+1];od.data[i+2]=raw[j+2];od.data[i+3]=255}oc.putImageData(od,0,0);await setPlan(out.toDataURL('image/jpeg',.94));$('scanDialog').close();scanImage=null}catch(e){alert(e.message||'補正に失敗しました')}}
 
-render();if('serviceWorker'in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});const equipmentNames=['消火器具','屋内消火栓設備','スプリンクラー設備','水噴霧消火設備','泡消火設備','不活性ガス消火設備','ハロゲン化物消火設備','粉末消火設備','屋外消火栓設備','動力消防ポンプ設備','自動火災報知設備','ガス漏れ火災警報設備','漏電火災警報器','消防機関へ通報する火災報知設備','非常警報器具及び設備','避難器具','誘導灯及び誘導標識','消防用水','排煙設備','連結散水設備','連結送水管','非常コンセント設備','無線通信補助設備','防火戸','防火シャッター','その他（手入力）'];$('equipmentChoice').add(new Option('設備を選択',''));for(const n of equipmentNames)$('equipmentChoice').add(new Option(n,n));for(const [label,words] of [['機器名称',['消火器','消火栓ホース','感知器','発信機','受信機','表示灯','ベル','誘導灯','防火戸','防火シャッター']],['不備内容',['標識なし','標識破損','機器不良','予備電池不良','圧力不足','外形不良','未警戒','不作動','未設置','耐圧試験要']]]){let div=document.createElement('div');div.className='wordGroup';let title=document.createElement('div');title.className='wordLabel';title.textContent=label;div.append(title);for(const w of words){let b=document.createElement('button');b.textContent=w;b.onclick=()=>{let t=$('comment');t.value=(t.value.trimEnd()?t.value.trimEnd()+' ':'')+w};div.append(b)}$('quickWords').append(div)}function showItemPhotos(){$('itemMenu').close();let d=$('itemPhotoList');d.replaceChildren();for(const p of state.items.find(i=>i.id===selected)?.photos||[]){let im=document.createElement('img');im.src=typeof p==='string'?p:p.image||p.data||p.src;im.style.maxWidth='100%';d.append(im)}if(!d.children.length)d.textContent='写真なし';$('itemPhotos').showModal()}</script></html>
+render();if('serviceWorker'in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});const equipmentNames=['消火器具','屋内消火栓設備','スプリンクラー設備','水噴霧消火設備','泡消火設備','不活性ガス消火設備','ハロゲン化物消火設備','粉末消火設備','屋外消火栓設備','動力消防ポンプ設備','自動火災報知設備','ガス漏れ火災警報設備','漏電火災警報器','消防機関へ通報する火災報知設備','非常警報器具及び設備','避難器具','誘導灯及び誘導標識','消防用水','排煙設備','連結散水設備','連結送水管','非常コンセント設備','無線通信補助設備','防火戸','防火シャッター','その他（手入力）'];$('equipmentChoice').add(new Option('設備を選択',''));for(const n of equipmentNames)$('equipmentChoice').add(new Option(n,n));const wordLists={device:['消火器','消火栓ホース','感知器','発信機','受信機','表示灯','ベル','誘導灯','防火戸','防火シャッター'],defect:['標識なし','標識破損','機器不良','予備電池不良','圧力不足','外形不良','未警戒','不作動','未設置','耐圧試験要']};
+for(const [key,words] of Object.entries(wordLists)){let div=$(key+'Words');for(const w of words){let b=document.createElement('button');b.type='button';b.textContent=w;b.onclick=()=>{appendWord(w);if(key==='device')showInputTab('defect')};div.append(b)}}
+for(const k of ['1','2','3','4','5','6','7','8','9','0','-','.','階','号','⌫']){let b=document.createElement('button');b.type='button';b.textContent=k;if(!/^\d$/.test(k))b.className='aux';b.onclick=()=>appendNumber(k);$('numberKeys').append(b)}
+function showItemPhotos(){$('itemMenu').close();let d=$('itemPhotoList');d.replaceChildren();for(const p of state.items.find(i=>i.id===selected)?.photos||[]){let im=document.createElement('img');im.src=typeof p==='string'?p:p.image||p.data||p.src;im.style.maxWidth='100%';d.append(im)}if(!d.children.length)d.textContent='写真なし';$('itemPhotos').showModal()}</script></html>
