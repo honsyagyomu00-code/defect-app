@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json?v=1210"><title>不備報告</title><style>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json?v=1211"><title>不備報告</title><style>
 
 :root{color-scheme:light;--ink:#18324d;--blue:#1266ba;--muted:#5b6a79;--surface:#fff;--line:#cbd5df;--safe-l:max(8px,env(safe-area-inset-left));--safe-r:max(8px,env(safe-area-inset-right));--safe-t:max(6px,env(safe-area-inset-top));--safe-b:max(6px,env(safe-area-inset-bottom));--view-h:100dvh}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -454,7 +454,33 @@ html.keyboard-open #edit[data-input-mode=text] #comment{min-height:45px}
  #menu .menuGrid button{font-size:13px}
  #edit #inputTabs button{font-size:12px}
 }
-</style>
+/* 12.11 equipment first, prominent equipment chooser, number/unit only. */
+#edit .equipmentRow{flex:none;display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid #e3eaf1;background:#f1f6fc}
+#edit .equipmentRow label{font-size:16px;color:#173f6a;font-weight:750;white-space:nowrap}
+#edit .equipmentRow #equipmentChoice{font-size:18px;font-weight:650;min-height:50px;background:white;border-color:#8caecb}
+#edit .equipmentRow #equipment{grid-column:2;min-height:44px;font-size:17px;background:#fff}
+#edit[data-input-mode=number] .equipmentRow,#edit[data-input-mode=text] .equipmentRow{display:none}
+#edit #masterHint{color:#7b622b;font-size:11px;margin:0 0 3px}
+#edit .wordHelp{grid-column:1/-1;color:#536b7e;margin:8px 2px;font-size:14px}
+#edit[data-input-mode=number] #numberKeys{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;grid-template-rows:auto;min-height:0;height:auto}
+#edit[data-input-mode=number] #numberKeys button{min-height:44px;font-size:19px}
+#edit[data-input-mode=number] #numberKeys .aux{font-size:15px}
+#edit[data-input-mode=number] #editActions button{font-size:14px}
+@media(max-width:600px){
+ #edit .equipmentRow{padding:7px 9px;grid-template-columns:65px minmax(0,1fr)}
+ #edit[data-input-mode=number] #numberKeys{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #edit[data-input-mode=number] #numberKeys button{min-height:52px;font-size:21px}
+ #edit[data-input-mode=number] #numberKeys .aux{font-size:16px}
+}
+@media(min-width:601px) and (max-height:330px){
+ #edit .equipmentRow{padding:3px 8px;grid-template-columns:64px minmax(0,1fr)}
+ #edit .equipmentRow #equipmentChoice{font-size:17px;min-height:39px;padding:3px 8px}
+ #edit .equipmentRow label{font-size:15px}
+ #edit[data-input-mode=number] #numberKeys{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;height:auto;grid-template-rows:auto;min-height:0}
+ #edit[data-input-mode=number] #numberKeys button{min-height:36px;font-size:19px}
+ #edit .inputCol{min-height:0}
+}
+#numberKeys .unitKey{background:#1d6e48!important;color:white;border-color:#1d6e48;font-weight:800}.detailHead{border-top:1px solid #c7d6e2;padding-top:5px;font-weight:700}#edit[data-input-mode=number] #shapeOnly{display:none!important}</style>
 
 <div id="viewport" aria-label="図面編集領域"><svg id="board" viewBox="0 0 1200 850" width="1200" height="850" hidden></svg><div id="empty"><strong>図面を追加して作業を開始</strong><span>図面のPDF・写真・書類スキャンに対応</span><button class="primary" onclick="openMenu()">図面を読み込む</button></div></div>
 <div class="corner tl"><button onclick="openMenu()">☰ メニュー</button><button id="siteBtn" onclick="showProjects()" aria-label="現場一覧">現場</button><button id="undoBtn" aria-label="戻る（操作を取り消す）">↶ 戻る</button></div>
@@ -473,30 +499,31 @@ html.keyboard-open #edit[data-input-mode=text] #comment{min-height:45px}
 <dialog id="mergeDialog" class="pcDialog"><div class="pcHead"><h3>プロジェクト統合（PC専用）</h3><button id="mergeClose" onclick="closeMerge()">閉じる</button></div><div class="pcBody"><p class="subtle">複数の現場データを棟ごとにまとめます。元ファイルと端末保存は変更しません。写真番号の重複は振り直します。</p><div class="mergeForm"><label>統合後の物件名<input id="mergeName" maxlength="120" placeholder="例：○○浄化センター"></label><label>点検日<input type="date" id="mergeDate"></label><button onclick="$('mergeInput').click()" id="mergePick">＋ JSONを選ぶ（複数可）</button></div><input id="mergeInput" type="file" accept=".json,application/json" multiple hidden><div id="mergeRows"></div><p id="mergeStatus" role="status"></p><button class="primary" id="mergeCommit" disabled onclick="commitMerge()">別の現場として統合</button></div></dialog>
 <dialog id="buildingDialog" class="pcDialog"><div class="pcHead"><h3>棟・図面の順番</h3><button onclick="buildingDialog.close()">取消</button><button class="primary" id="buildingSave" onclick="saveBuildingOrder()">順番を保存</button></div><div class="pcBody"><p class="subtle">棟全体と棟内の図面を並べ替えできます。図面・不備・写真の対応は保持されます。</p><div id="buildingRows"></div></div></dialog>
 <dialog id="customDialog"><h3>図形登録・登録済み図形</h3><div class="menuGrid" id="customItems"></div><div class="bottom"><button onclick="$('customDialog').close();openMenu();pick('custom')">画像を登録</button><button onclick="$('customDialog').close()">閉じる</button></div></dialog><dialog id="pagePicker"><h3>図面一覧</h3><div id="thumbGrid"></div><p><button onclick="$('pagePicker').close()">閉じる</button></p></dialog>
-<dialog id="menu"><div class="menuHead"><h3>作業メニュー <small class="subtle">Ver.12.10</small></h3><button id="menuClose" autofocus onclick="closeMenu()">閉じる</button></div>
+<dialog id="menu"><div class="menuHead"><h3>作業メニュー <small class="subtle">Ver.12.11</small></h3><button id="menuClose" autofocus onclick="closeMenu()">閉じる</button></div>
 <div class="menuBody">
 <section><div class="propertyFields"><div><label for="property">物件名</label><input id="property" placeholder="物件名を入力" inputmode="text" lang="ja" onchange="state.name=this.value;save()"></div><div><label for="assignee">担当</label><input id="assignee" type="text" maxlength="80" placeholder="担当者" onchange="state.assignee=this.value.trim();save()"></div><div><label for="projectDate">点検日</label><input type="date" id="projectDate" onchange="changeProjectDate(this.value)"></div></div>
 <h4>図面の読込</h4><div class="menuGrid"><button onclick="pick('plan')">PDF・画像読込</button><button onclick="scanCamera()">書類スキャン</button><button onclick="planCamera()">カメラ起動</button></div><div class="pcOnly pcTools"><h4>PC編集</h4><div class="menuGrid"><button id="mergeBtn" onclick="showMerge()">プロジェクト統合</button><button onclick="showDefectList()">不備一覧編集</button><button onclick="showBuildingOrder()">棟・図面順</button></div></div></section>
 <section><h4 class="firstTitle">印刷内容（表紙は共通）</h4><div class="checks"><label><input type="checkbox" id="outlist" onchange="outputs()">不備一覧（写真番号）</label><label><input type="checkbox" id="outdrawing" onchange="outputs()">不備図面</label></div><div class="menuGrid"><button class="primary" onclick="prepare('print')">印刷</button><button onclick="manualSave()">端末保存</button><button onclick="pick('custom')">図形画像登録</button></div><h4>データ共有・引継ぎ</h4><div class="handoffButtons"><button onclick="openShareDialog('save')">共有・書出し</button><button onclick="openShareDialog('read')">共有データ読込</button></div><p class="subtle">端末保存は現場ごと。共有は109（写真保存先）、読込は110（物件別点検図面）。社内Wi-Fiで使用します。</p></section>
 </div></dialog>
 <section id="sizes" hidden><div class="sizehead"><strong>色・サイズ</strong><button onclick="closeSizes()">完了</button></div><div id="sizeTarget"></div><div id="colors" role="group" aria-label="図形の色"></div><svg id="sizePreview" viewBox="0 0 320 100" width="100%" height="100"></svg><div class="sizeRow"><label for="sz">図形サイズ <output id="szVal"></output></label><button onclick="stepSize('sz',-1)">−</button><input id="sz" type="range" min="8" max="100" oninput="changeSize('sz',+this.value)"><button onclick="stepSize('sz',1)">＋</button></div><div class="sizeRow"><label for="fs">文字サイズ <output id="fsVal"></output></label><button onclick="stepSize('fs',-1)">−</button><input id="fs" type="range" min="10" max="48" oninput="changeSize('fs',+this.value)"><button onclick="stepSize('fs',1)">＋</button></div><div class="sizeRow"><label for="lw">線の太さ <output id="lwVal"></output></label><button onclick="stepSize('lw',-1)">−</button><input id="lw" type="range" min="1" max="8" oninput="changeSize('lw',+this.value)"><button onclick="stepSize('lw',1)">＋</button></div></section><dialog id="order"><h3>不備の並び順</h3><p>上下ボタンで順番を変更してください。</p><div id="orderRows"></div><div class="orderActions"><button class="primary" onclick="finishReport()">確定して印刷プレビュー</button><button onclick="$('order').close()">取消</button></div></dialog><div id="editBackdrop" hidden></div><section id="edit" role="dialog" aria-modal="true" aria-label="不備入力" hidden><div class="editHead"><h3>不備入力</h3><span id="editLabel" class="subtle">設備名・不備詳細</span></div>
+<div class="equipmentRow"><label for="equipmentChoice">設備名</label><select id="equipmentChoice" onchange="chooseEquipment()"></select><input id="equipment" placeholder="設備名を直接入力" inputmode="text" lang="ja" hidden></div>
 <div class="editBody">
 <div class="inputCol">
-<div class="equipmentRow"><label for="equipmentChoice">設備名</label><select id="equipmentChoice" onchange="chooseEquipment()"></select><input id="equipment" placeholder="設備名を直接入力" inputmode="text" lang="ja" hidden></div>
+
 <div class="resultHeading"><label for="commentPreview">入力結果</label><div class="resultTools"><button type="button" onclick="removeWord()">1語戻す</button><button type="button" onclick="clearComment()">クリア</button></div></div>
 <button type="button" id="commentPreview" aria-label="不備詳細を自由入力" onclick="showInputTab('text',true)">候補から入力／タップして自由入力</button>
 </div>
 <div class="wordsCol">
-<div id="inputTabs" role="tablist" aria-label="入力切替"><button id="tab-device" data-input="device" role="tab" data-key-action="device">機器</button><button id="tab-number" data-input="number" role="tab" data-key-action="number">英数字（ABC）</button><button id="tab-defect" data-input="defect" role="tab" data-key-action="defect">不備</button><button id="tab-text" data-input="text" role="tab" data-key-action="jp">自由入力</button></div>
-<div class="inputPanels">
+<div id="inputTabs" role="tablist" aria-label="入力切替"><button id="tab-device" data-input="device" role="tab" data-key-action="device">機器</button><button id="tab-number" data-input="number" role="tab" data-key-action="number">数字・単位</button><button id="tab-defect" data-input="defect" role="tab" data-key-action="defect">不備</button><button id="tab-text" data-input="text" role="tab" data-key-action="jp">自由入力</button></div>
+<div class="inputPanels"><p id="masterHint" hidden></p>
 <div id="quickWords"><div id="deviceWords" class="wordGroup" role="tabpanel" aria-label="機器名称"></div><div id="defectWords" class="wordGroup" role="tabpanel" aria-label="不備内容" hidden></div></div>
 <div id="numberPanel" role="tabpanel" aria-label="数字入力" hidden><div id="numberKeys" class="wordGroup"></div></div>
 <div id="textPanel" role="tabpanel" aria-label="自由入力" hidden><p class="nativeInputHint">iPhone標準の日本語かなキーボードで入力。終わったら「入力完了」。</p><textarea id="comment" inputmode="none" readonly lang="ja" autocapitalize="off" spellcheck="false" placeholder="ここをタップして自由入力" oninput="refreshComment()"></textarea></div>
 </div></div></div>
-<div id="editActions"><button onclick="cancelEdit()">取消</button><button type="button" id="hideKeyboard" onclick="finishTyping()" hidden>入力完了</button><button id="numberDone" type="button" data-key-action="confirm" hidden>確定</button><button id="jpBtn" type="button" data-key-action="jp" hidden>日本語</button><button id="shiftBtn" type="button" data-key-action="shift" hidden>A/a</button><button id="shapeOnly" class="textPostAction" type="button" onclick="saveShapeOnly()">図形のみ</button><button class="textPostAction" onclick="commit(true)">保存＋写真</button><button class="primary textPostAction" onclick="commit()">保存</button></div></section>
+<div id="editActions"><button onclick="cancelEdit()">取消</button><button type="button" id="hideKeyboard" onclick="finishTyping()" hidden>入力完了</button><button id="numberDone" type="button" data-key-action="confirm" hidden>確定</button><button id="shapeOnly" class="textPostAction" type="button" onclick="saveShapeOnly()">図形のみ</button><button class="textPostAction" onclick="commit(true)">保存＋写真</button><button class="primary textPostAction" onclick="commit()">保存</button></div></section>
 <dialog id="shapeItemMenu"><h3>図形メニュー</h3><div class="shapeTools"><button onclick="changePlacedShape('circle')">○</button><button onclick="changePlacedShape('square')">▢</button><button onclick="changePlacedShape('dot')">●</button></div><div class="menuGrid" style="margin-top:6px"><button onclick="openSelectedComment()">コメント編集</button><button onclick="openSelectedSize()">色・サイズ</button><button onclick="$('shapeItemMenu').close();startAdjust()">位置調整</button><button onclick="$('shapeItemMenu').close();photoFor(selected)">写真撮影・追加</button><button class="danger" onclick="$('shapeItemMenu').close();removeItem()">削除</button><button onclick="$('shapeItemMenu').close()">閉じる</button></div></dialog><dialog id="itemMenu"><h3>不備情報</h3><div class="menuGrid"><button class="primary" onclick="$('itemMenu').close();openEdit(selected)">コメント編集</button><button onclick="$('itemMenu').close();photoFor(selected)">写真撮影・追加</button><button onclick="showItemPhotos()">撮影済み写真</button><button onclick="openSelectedSize()">色・サイズ</button><button class="danger" onclick="$('itemMenu').close();removeItem()">削除</button></div><div class="bottom"><button onclick="$('itemMenu').close()">閉じる</button></div></dialog>
 <dialog id="itemPhotos"><div id="itemPhotoList"></div><button onclick="$('itemPhotos').close()">閉じる</button></dialog><dialog id="scanDialog"><h3>書類スキャン</h3><p id="scanHint">四隅の丸を図面の角に合わせてください。</p><canvas id="scanCanvas"></canvas><button onclick="scanReset()">四隅をリセット</button><button onclick="scanAccept()">補正して追加</button><button onclick="$('scanDialog').close()">取消</button></dialog><input hidden type="file" id="scanFile" accept="image/*" capture="environment"><input hidden type="file" id="file"><input hidden type="file" id="camera" accept="image/*" capture="environment"><dialog id="reportPreview"><div class="previewHeader"><strong>印刷プレビュー</strong><button class="primary" id="pdfReady" disabled>PDF準備中…</button><button id="pdfSave" onclick="saveReportPdf()" hidden>再作成</button><button id="previewClose" onclick="reportPreview.close()">閉じる</button></div><p id="reportPreviewStatus" role="status">印刷する、またはPDF保存を選択してください。</p><div id="previewPages"></div></dialog>
-<dialog id="shareDialog"><div class="shareHeader"><strong id="shareTitle">共有フォルダ</strong><button onclick="shareDialog.close()">閉じる</button></div><p id="shareStatus" role="status"></p><div id="shareBody"><p>社内Wi-Fiに接続して、写真保存アプリと同じ接続コードで操作します。現在の端末データは残ります。</p><label>写真保存サーバーのURL<input id="lanUrl" type="url" inputmode="url" placeholder="http://192.168.0.151:8766/"></label><button class="primary" id="openFolderBridge" onclick="openFolderBridge()">社内共有フォルダを開く</button><p class="subtle">社内画面で保存先または読込データを選択してください。</p></div></dialog>
+<dialog id="shareDialog"><div class="shareHeader"><strong id="shareTitle">共有フォルダ</strong><button id="shareCloseBtn" onclick="shareDialog.close()">閉じる</button></div><p id="shareStatus" role="status"></p><div id="shareBody"><p>社内Wi-Fiに接続して、写真保存アプリと同じ接続コードで操作します。現在の端末データは残ります。</p><label>写真保存サーバーのURL<input id="lanUrl" type="url" inputmode="url" placeholder="http://192.168.0.151:8766/"></label><button class="primary" id="openFolderBridge" onclick="openFolderBridge()">社内共有フォルダを開く</button><p class="subtle">社内画面で保存先または読込データを選択してください。</p></div></dialog>
 <div id="reports"></div><script>
 const $=id=>document.getElementById(id),board=$('board'),menu=$('menu'),edit=$('edit'),viewport=$('viewport');let state={name:'',plan:'',items:[],custom:[],next:1,w:1200,h:850},prefs={shape:'circle',color:'#c62828',size:24,font:18,line:3},mode='move',selected=null,history=[],db,ready=false;let sizeId=null;let projectId=null,projectDate='',projectBusy=false;const projectDialog=$('projectDialog');const palette=['#c62828','#1754b4','#18733b','#7928a0','#c65b09'];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function cloneState(st){return {...st,pages:(st.pages||[]).map(p=>({...p})),items:(st.items||[]).map(i=>({...i,photos:(i.photos||[]).map(p=>({...p}))})),custom:(st.custom||[]).map(c=>({...c})),outputs:st.outputs?[...st.outputs]:undefined}}
 function snapshot(){history.push(cloneState(state));if(history.length>20)history.shift()}
@@ -703,9 +730,45 @@ if(req){
 }
 let draft=null,isNew=false,photoTarget=null,photoBusy=false;
 function newDraft(p){let id=Math.max(0,...state.items.map(i=>i.id))+1;let i={id,page:state.page,x:p.x,y:p.y,cx:clamp(p.x+45,0,Math.max(0,state.w-140)),cy:Math.max(0,p.y-45),shape:prefs.shape,image:state.custom.find(c=>c.id===prefs.shape)?.image,color:prefs.color,size:prefs.size,font:prefs.font,line:prefs.line,equipment:'',place:'',comment:'',photos:[]};editDraft(i,true)}
-function editDraft(i,fresh){draft={...i,photos:[...(i.photos||[])]};isNew=fresh;$('shapeOnly').hidden=!fresh;selected=i.id;$('comment').value=i.comment||'';let name=i.equipment||'';$('equipment').value=name;$('equipmentChoice').value=name?(equipmentNames.includes(name)?name:'その他（手入力）'):'';$('equipment').hidden=$('equipmentChoice').value!=='その他（手入力）';$('editLabel').textContent=fresh?'新規登録':'登録済みの不備を編集';refreshComment();showInputTab('device');edit.showModal();edit.querySelector('.inputCol').scrollTop=0;}
+function editDraft(i,fresh){draft={...i,photos:[...(i.photos||[])]};isNew=fresh;$('shapeOnly').hidden=!fresh;selected=i.id;$('comment').value=i.comment||'';let name=i.equipment||'';$('equipment').value=name;$('equipmentChoice').value=name?(equipmentNames.includes(name)?name:'その他（手入力）'):'';$('equipment').hidden=$('equipmentChoice').value!=='その他（手入力）';draft.machine=i.machine||inferMachine(name,i.comment);machineWords();$('editLabel').textContent=fresh?'新規登録':'登録済みの不備を編集';refreshComment();showInputTab('device');edit.showModal();edit.querySelector('.inputCol').scrollTop=0;}
 function openEdit(id){let i=state.items.find(x=>x.id===id);if(i)editDraft(i,false)}
-function chooseEquipment(){let v=$('equipmentChoice').value;if(v==='その他（手入力）'){$('equipment').hidden=false;$('equipment').value='';$('equipment').focus()}else{$('equipment').hidden=true;$('equipment').value=v}}
+// Values are taken directly from 不備リスト.xlsx (Sheet1); no inferred defect rules.
+const equipmentMaster=/*MASTER*/{"消火器具":{"消火器":{"unit":"本","rows":[["標識なし","スタンド","使用法","タンザク"],["標識破損","スタンド","使用法","タンザク"],["耐圧試験未実施","(A-10)","(A-20)"],["圧力不足","(A-10)","(A-20)"],["外形不良","(A-10)","(A-20)"],["未設置","(A-10)","(A-20)"],["不明","(A-10)","(A-20)"]]},"消火器BOX":{"unit":"台","rows":[["外形不良","(A-10×1本用)","(A-10×2本用)","(A-20×1本用)","(A-20×2本用)"]]}},"屋内消火栓設備":{"主管":{"unit":"台","rows":[["開閉不良","水漏れ"]]},"バルブ":{"unit":"個","rows":[["開閉不良","水漏れ","詰まり"]]},"配管":{"unit":"式","rows":[["水漏れ","詰まり"]]},"圧力計":{"unit":"個","rows":[["外形不良","機器不良"]]},"フート弁":{"unit":"台","rows":[["開閉不良"]]},"逆止弁":{"unit":"台","rows":[["機器不良"]]},"ボールタップ":{"unit":"個","rows":[["機器不良"]]},"消火栓ホース":{"unit":"本","rows":[["耐圧試験未実施","水漏れ","劣化"]]}},"スプリンクラー設備":{"主管":{"unit":"台","rows":[["開閉不良","水漏れ"]]},"バルブ":{"unit":"個","rows":[["開閉不良","水漏れ","詰まり"]]},"配管":{"unit":"式","rows":[["水漏れ","詰まり"]]},"圧力計":{"unit":"個","rows":[["外形不良","機器不良"]]},"フート弁":{"unit":"台","rows":[["開閉不良"]]},"逆止弁":{"unit":"台","rows":[["機器不良"]]},"ボールタップ":{"unit":"個","rows":[["機器不良"]]},"スプリンクラーヘッド":{"unit":"個","rows":[["外形不良","水漏れ","ヘッドなし"]]},"流水検知装置":{"unit":"台","rows":[["圧漏れ","水漏れ"]]},"アラームスイッチ":{"unit":"個","rows":[["機器不良","配管詰まり"]]},"末端試験弁":{"unit":"","rows":[["外形不良","水漏れ"]]}},"水噴霧消火設備":{"主管":{"unit":"台","rows":[["開閉不良","水漏れ"]]},"バルブ":{"unit":"個","rows":[["開閉不良","水漏れ","詰まり"]]},"配管":{"unit":"式","rows":[["水漏れ","詰まり"]]},"圧力計":{"unit":"個","rows":[["外形不良","機器不良"]]},"フート弁":{"unit":"台","rows":[["開閉不良"]]},"逆止弁":{"unit":"台","rows":[["機器不良"]]},"ボールタップ":{"unit":"個","rows":[["機器不良"]]},"噴霧ヘッド":{"unit":"個","rows":[["外形不良","水漏れ","ヘッドなし"]]},"流水検知装置":{"unit":"台","rows":[["水漏れ"]]},"アラームスイッチ":{"unit":"個","rows":[["機器不良","配管詰まり"]]},"一斉開放弁":{"unit":"台","rows":[["水漏れ"]]},"手動起動装置":{"unit":"台","rows":[["外形不良","水漏れ"]]}},"泡消火設備":{"主管":{"unit":"台","rows":[["開閉不良","水漏れ"]]},"バルブ":{"unit":"個","rows":[["開閉不良","水漏れ","詰まり"]]},"配管":{"unit":"式","rows":[["水漏れ","詰まり"]]},"圧力計":{"unit":"個","rows":[["外形不良","機器不良"]]},"フート弁":{"unit":"台","rows":[["開閉不良"]]},"逆止弁":{"unit":"台","rows":[["機器不良"]]},"ボールタップ":{"unit":"個","rows":[["機器不良"]]},"泡ヘッド":{"unit":"個","rows":[["外形不良","水漏れ","ヘッドなし"]]},"流水検知装置":{"unit":"台","rows":[["水漏れ"]]},"アラームスイッチ":{"unit":"個","rows":[["機器不良","配管詰まり"]]},"手動起動装置":{"unit":"台","rows":[["外形不良","水漏れ"]]},"原液":{"unit":"式","rows":[["劣化","液漏れ"]]},"プロポ―ショナー":{"unit":"式","rows":[["水漏れ","詰まり"]]}},"不活性ガス消火設備":{"制御盤":{"unit":"台","rows":[["機器不良","外形不良","回路異常"]]},"手動起動装置":{"unit":"台","rows":[["機器不良","外形不良","回路異常"]]},"ボンベ":{"unit":"本","rows":[["容器弁耐圧試験要","圧漏れ","外形不良"]]},"起動用ガスボンベ":{"unit":"本","rows":[["容器弁耐圧試験要","圧漏れ","外形不良"]]},"ソレノイド":{"unit":"台","rows":[["外形不良","機器不良","回路異常"]]},"銅管":{"unit":"式","rows":[["外形不良"]]},"感知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","感知器なし"]]},"音声装置":{"unit":"式","rows":[["機器不良","回路異常"]]},"音声スピーカー":{"unit":"個","rows":[["外形不良","機器不良","回路異常"]]},"放出表示灯":{"unit":"台","rows":[["外形不良","機器不良","回路異常"]]}},"ハロゲン化物消火設備":{"制御盤":{"unit":"台","rows":[["機器不良","外形不良","回路異常"]]},"手動起動装置":{"unit":"台","rows":[["機器不良","外形不良","回路異常"]]},"ボンベ":{"unit":"本","rows":[["容器弁耐圧試験要","圧漏れ","外形不良"]]},"起動用ガスボンベ":{"unit":"本","rows":[["容器弁耐圧試験要","圧漏れ","外形不良"]]},"ソレノイド":{"unit":"台","rows":[["外形不良","機器不良","回路異常"]]},"銅管":{"unit":"式","rows":[["外形不良"]]},"感知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","感知器なし"]]},"音声装置":{"unit":"式","rows":[["機器不良","回路異常"]]},"音声スピーカー":{"unit":"個","rows":[["外形不良","機器不良","回路異常"]]},"放出表示灯":{"unit":"台","rows":[["外形不良","機器不良","回路異常"]]}},"粉末消火設備":{"移動式粉末消火設備":{"unit":"台","rows":[["BOX不良","ソーラーバッテリー不良","表示灯不点灯","表示灯破損","バルブ開放試験未実施"]]},"制御盤":{"unit":"台","rows":[["機器不良","外形不良","回路異常"]]},"手動起動装置":{"unit":"台","rows":[["機器不良","外形不良","回路異常"]]},"ボンベ":{"unit":"本","rows":[["容器弁耐圧試験要","圧漏れ","外形不良"]]},"起動用ガスボンベ":{"unit":"本","rows":[["容器弁耐圧試験要","圧漏れ","外形不良"]]},"ソレノイド":{"unit":"台","rows":[["外形不良","機器不良","回路異常"]]},"銅管":{"unit":"式","rows":[["外形不良"]]},"音声装置":{"unit":"式","rows":[["機器不良","回路異常"]]},"音声スピーカー":{"unit":"個","rows":[["外形不良","機器不良","回路異常"]]},"放出表示灯":{"unit":"台","rows":[["外形不良","機器不良","回路異常"]]}},"屋外消火栓設備":{"主管":{"unit":"台","rows":[["開閉不良","水漏れ"]]},"バルブ":{"unit":"個","rows":[["開閉不良","水漏れ","詰まり"]]},"配管":{"unit":"式","rows":[["水漏れ","詰まり"]]},"圧力計":{"unit":"個","rows":[["外形不良","機器不良"]]},"フート弁":{"unit":"台","rows":[["開閉不良"]]},"逆止弁":{"unit":"台","rows":[["機器不良"]]},"ボールタップ":{"unit":"個","rows":[["機器不良"]]},"消火栓ホース":{"unit":"本","rows":[["耐圧試験未実施","水漏れ","劣化"]]}},"動力消防ポンプ設備":{"ポンプ":{"unit":"式","rows":[["不作動","外形不良","機器不良"]]},"消火栓ホース":{"unit":"本","rows":[["耐圧試験未実施","水漏れ","劣化"]]}},"自動火災報知設備":{"受信機":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"感知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","感知器なし"]]},"発信機":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"地区ベル":{"unit":"個","rows":[["外形不良","機器不良","電路異常"]]},"表示灯":{"unit":"個","rows":[["外形不良","球切れ","球なし","電路異常"]]},"未警戒":{"unit":"№","rows":[["感知器設置要"]]},"感知器回路":{"unit":"№","rows":[["断線","誤作動のため切り離し中"]]},"検知器回路":{"unit":"№","rows":[["断線","誤作動のため切り離し中"]]}},"ガス漏れ火災警報設備":{"受信機":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"検知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","予備電池不良","有効期限切れ","故障","検知器なし"]]},"未警戒":{"unit":"№","rows":[["検知器設置要"]]}},"漏電火災警報器":{"制御盤":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]}},"消防機関へ通報する火災報知設備":{"火災通報装置":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良","通信不良"]]},"電話機":{"unit":"個","rows":[["外形不良","機器不良","電路異常"]]}},"非常警報器具及び設備":{"操作部":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"非常警報器具(一体型)":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"非常警報器具(複合型)":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"表示灯":{"unit":"個","rows":[["外形不良","球切れ","球なし","電路異常"]]},"制御盤":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"スピーカー":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"未警戒":{"unit":"№","rows":[["スピーカー設置要"]]},"放送回路":{"unit":"№","rows":[["断線","短絡中"]]}},"避難器具":{"避難梯子":{"unit":"台","rows":[["外形不良","地上より50ｃｍ以上","劣化"]]},"垂直式救助袋":{"unit":"台","rows":[["外形不良","地上より50ｃｍ以上","劣化"]]},"斜降式救助袋":{"unit":"台","rows":[["外形不良","地上より50ｃｍ以上","劣化"]]},"固定環":{"unit":"個","rows":[["不明","外形不良","劣化"]]},"専用BOX":{"unit":"台","rows":[["外形不良","未設置","劣化"]]}},"誘導灯及び誘導標識":{"誘導灯":{"unit":"台","rows":[["外形不良","機器不良","予備電池不良","回路異常"]]},"階段通路灯":{"unit":"台","rows":[["外形不良","機器不良","予備電池不良","回路異常"]]}},"消防用水":{},"排煙設備":{"制御盤":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"排煙口":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"手動起動装置":{"unit":"個","rows":[["外形不良","機器不良","電路異常"]]},"排煙ダンパー":{"unit":"台","rows":[["外形不良","機器不良","電路異常","羽根固着"]]}},"連結散水設備":{"送水口":{"unit":"台","rows":[["アクリル板破損","アクリル板なし","外形不良","水漏れ"]]},"散水ヘッド":{"unit":"個","rows":[["外形不良","水漏れ","ヘッドなし"]]}},"非常コンセント設備（共同住宅用）":{"非常コンセント":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]}},"無線通信補助設備":{},"非常電源専用受電設備":{},"自家発電設備":{"自家発電機":{"unit":"台","rows":[["不作動","機器不良","燃料不足"]]}},"蓄電池設備":{"蓄電池設備":{"unit":"式","rows":[["電解液不足","蓄電池不良","触媒栓有効期限切れ"]]}},"燃料電池設備":{},"配線":{},"総合操作盤":{"総合操作盤":{"unit":"式","rows":[["外形不良","機器不良","UPSバッテリ―異常","電路異常"]]}},"パッケージ型消火設備":{"パッケージ消火設備":{"unit":"台","rows":[["液漏れ","BOX外形不良","ホース劣化","表示灯破損","表示灯不点灯","電路異常"]]}},"パッケージ型自動消火設備":{"操作盤":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"感知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","感知器なし"]]},"手動起動装置":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]}},"共同住宅用スプリンクラー設備":{"主管":{"unit":"台","rows":[["開閉不良","水漏れ"]]},"バルブ":{"unit":"個","rows":[["開閉不良","水漏れ","詰まり"]]},"配管":{"unit":"式","rows":[["水漏れ","詰まり"]]},"圧力計":{"unit":"個","rows":[["外形不良","機器不良"]]},"フート弁":{"unit":"台","rows":[["開閉不良"]]},"逆止弁":{"unit":"台","rows":[["機器不良"]]},"ボールタップ":{"unit":"個","rows":[["機器不良"]]},"スプリンクラーヘッド":{"unit":"個","rows":[["外形不良","水漏れ","ヘッドなし"]]},"流水検知装置":{"unit":"台","rows":[["圧漏れ","水漏れ"]]},"アラームスイッチ":{"unit":"個","rows":[["機器不良","配管詰まり"]]},"末端試験弁":{"unit":"台","rows":[["外形不良","水漏れ"]]}},"共同住宅用自動火災報知設備":{"受信機":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"感知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","感知器なし"]]},"発信機":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"地区ベル":{"unit":"個","rows":[["外形不良","機器不良","電路異常"]]},"表示灯":{"unit":"個","rows":[["外形不良","球切れ","球なし","電路異常"]]},"未警戒":{"unit":"№","rows":[["感知器設置要"]]},"感知器回路":{"unit":"№","rows":[["断線","誤作動のため切り離し中"]]}},"住戸用自火報・共住用非常警報設備":{"操作部":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"非常警報器具(一体型)":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"非常警報器具(複合型)":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"表示灯":{"unit":"個","rows":[["外形不良","球切れ","球なし","電路異常"]]},"制御盤":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"スピーカー":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"未警戒":{"unit":"№","rows":[["スピーカー設置要"]]},"放送回路":{"unit":"№","rows":[["断線","短絡中"]]}},"特定小規模施設用自動火災報知設備":{"受信機":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"感知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","感知器なし"]]},"発信機":{"unit":"台","rows":[["外形不良","機器不良","電路異常"]]},"地区ベル":{"unit":"個","rows":[["外形不良","機器不良","電路異常"]]},"表示灯":{"unit":"個","rows":[["外形不良","球切れ","球なし","電路異常"]]},"未警戒":{"unit":"№","rows":[["感知器設置要"]]},"感知器回路":{"unit":"№","rows":[["断線","誤作動のため切り離し中"]]}},"加圧防排煙設備":{},"複合型居住施設用自動火災報知設備":{},"特定駐車場用泡消火設備点検票":{},"可搬消防ポンプ等点検・整備記録":{},"防排煙制御設備":{"制御盤":{"unit":"台","rows":[["外形不良","機器不良","電路異常","予備電池不良"]]},"感知器":{"unit":"個","rows":[["外形不良","機器不良","電路異常","感知器なし"]]},"未警戒":{"unit":"№","rows":[["感知器設置要"]]},"感知器回路":{"unit":"№","rows":[["断線","誤作動のため切り離し中"]]},"防火戸":{"unit":"台","rows":[["不作動","枠ズレ","開閉器不良","順位調整器不良","順位調整器なし"]]},"防火シャッター":{"unit":"台","rows":[["不作動","レール外形不良","開閉器不良"]]},"手動起動装置":{"unit":"台","rows":[["外形不良","機器不良","電路異常","ワイヤー不良"]]}}}/*ENDMASTER*/;
+const masterReady=true;
+function selectedEquipment(){return $('equipment').value.trim()}
+function selectedDevice(){return equipmentMaster[selectedEquipment()]?.[draft?.machine]||null}
+function availableMachines(eq){return Object.keys(equipmentMaster[eq]||{})}
+function inferMachine(eq,comment){return [...availableMachines(eq)].sort((a,b)=>b.length-a.length).find(w=>String(comment||'').startsWith(w))||''}
+function defectGroups(record){
+ const rows=record?.rows||[],map=new Map();
+ // Repeated rows for 消火器 retain the row-level association of the first
+ // defect and its following qualifiers. A single ordinary row exposes all
+ // its cells as selectable defect choices.
+ const grouped=rows.length>1||(rows.length===1&&rows[0].length>1&&rows[0].slice(1).every(v=>/^[（(]/.test(v)));
+ if(grouped){for(const [head,...tail] of rows){if(!head)continue;const list=map.get(head)||[];map.set(head,[...new Set([...list,...tail])])}}
+ else for(const w of rows.flat())if(w)map.set(w,[]);
+ return map
+}
+function machineWords(){
+ const eq=selectedEquipment(),m=draft?.machine||'',device=equipmentMaster[eq]?.[m],groups=defectGroups(device);
+ function makeWord(w,handler,active=false){let b=document.createElement('button');b.type='button';b.textContent=w;b.onclick=handler;if(active)b.classList.add('active');return b}
+ function empty(el,msg){const p=document.createElement('p');p.className='wordHelp';p.textContent=msg;el.append(p,makeWord('自由入力',()=>showInputTab('text',true)))}
+ const dev=$('deviceWords');dev.replaceChildren();const names=availableMachines(eq);
+ if(names.length)for(const w of names)dev.append(makeWord(w,()=>{if(draft){draft.machine=w;draft.defectPrimary=''}appendWord(w);machineWords();showInputTab('number')},w===m));
+ else empty(dev,eq?'Excelのこの設備に機器候補がありません。自由入力できます。':'先に設備名を選んでください。');
+ const defects=$('defectWords');defects.replaceChildren();const primary=draft?.defectPrimary||'';
+ if(groups.size){
+  for(const w of groups.keys())defects.append(makeWord(w,()=>{if(draft)draft.defectPrimary=w;appendWord(w);machineWords()},w===primary));
+  const sub=groups.get(primary)||[];if(sub.length){const h=document.createElement('p');h.className='wordHelp detailHead';h.textContent='「'+primary+'」の詳細';defects.append(h);for(const w of sub)defects.append(makeWord(w,()=>appendWord(w)))}
+ }else empty(defects,m?'Excelのこの機器に不備候補がありません。自由入力できます。':'先に機器を選んでください。');
+}
+function chooseEquipment(){
+ const v=$('equipmentChoice').value,previous=$('equipment').value.trim();
+ if(v==='その他（手入力）'){$('equipment').hidden=false;$('equipment').value='';$('equipment').focus()}else{$('equipment').hidden=true;$('equipment').value=v}
+ if(draft&&previous!==selectedEquipment()){draft.machine='';draft.defectPrimary=''}
+ machineWords();if(v!=='その他（手入力）')showInputTab('device')
+}
+
 let inputTab='device',numberLead=true,beforeNumber='defect';
 function refreshComment(){const t=$('comment').value,p=$('commentPreview');p.textContent=t||'候補ボタンで入力／ここをタップして自由入力';p.classList.toggle('empty',!t);p.scrollTop=p.scrollHeight}
 let upperABC=true;
@@ -714,9 +777,9 @@ function showInputTab(key,type=false){
  const t=$('comment'),focus=document.activeElement;
  if(focus&&/^(INPUT|TEXTAREA|SELECT)$/.test(focus.tagName))focus.blur();
  t.readOnly=key!=='text';t.inputMode=key==='text'?'text':'none';
- if(key==='number'&&inputTab!=='number')numberLead=true;
+ if(key==='number'&&inputTab!=='number')numberLead=true;if(key==='number')drawUnifiedKeys();
  inputTab=key;edit.dataset.inputMode=key;
- $('numberDone').hidden=key!=='number';$('jpBtn').hidden=key!=='number';$('shiftBtn').hidden=key!=='number';$('hideKeyboard').hidden=key!=='text';
+ $('numberDone').hidden=key!=='number';$('hideKeyboard').hidden=key!=='text';$('masterHint').hidden=masterReady||!['device','defect'].includes(key);
  for(const b of edit.querySelectorAll('[data-input]')){const a=b.dataset.input===key;b.setAttribute('aria-selected',String(a));b.classList.toggle('active',a)}
  $('quickWords').hidden=key!=='device'&&key!=='defect';$('deviceWords').hidden=key!=='device';$('defectWords').hidden=key!=='defect';$('numberPanel').hidden=key!=='number';$('textPanel').hidden=key!=='text';
  edit.querySelector('.inputPanels').scrollTop=0;
@@ -725,9 +788,9 @@ function showInputTab(key,type=false){
 }
 function alphaKey(k){const t=$('comment');if(k==='⌫')t.value=Array.from(t.value).slice(0,-1).join('');else if(k==='空白'){t.value+=' ';numberLead=false}else{if(numberLead){if(t.value&&!/\s$/.test(t.value))t.value+=' ';numberLead=false}t.value+=k}refreshComment()}
 function drawUnifiedKeys(){
- const host=$('numberKeys');host.replaceChildren();
- let rows=[['1','2','3','4','5','6','7','8','9','0','空白','⌫'],[...'QWERTYUIOP','本','個'],[...'ASDFGHJKL','台','階','号'],[...'ZXCVBNM','-','.','/','(',')']];
- for(let row of rows)for(let key of row){let k=upperABC?key:key.toLowerCase();let b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.keyAction='unified';b.dataset.keyValue=k;if(!/^[a-z0-9]$/i.test(k))b.className='aux';b.onclick=()=>{if(/^[0-9]$/.test(k)||/^[本個台階号.-]$/.test(k))appendNumber(k);else alphaKey(k)};host.append(b)}
+ const host=$('numberKeys');host.replaceChildren();const unit=selectedDevice()?.unit||'';
+ const keys=['1','2','3','4','5','6','7','8','9','0','⌫','-','.'];if(unit)keys.push(unit);
+ for(let k of keys){let b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.keyAction='unified';b.dataset.keyValue=k;if(!/^\d$/.test(k))b.className='aux';if(k===unit)b.classList.add('unitKey');b.onclick=()=>appendNumber(k);host.append(b)}
 }
 function initKeyboard(){
  // Use normal, directly bound HTML button click handlers, not synthesized touch events.
@@ -741,7 +804,7 @@ function initKeyboard(){
  case 'confirm':confirmNumber();break;
  case 'deviceWord':appendWord(v);showInputTab('number');break;
  case 'defectWord':appendWord(v);break;
- case 'shift':upperABC=!upperABC;drawUnifiedKeys();break;
+ 
  }}
 }
 
@@ -760,8 +823,8 @@ reliableTap($('undoBtn'),()=>undo());
 
 function confirmNumber(){showInputTab('defect');refreshComment()}
 function appendWord(w){let t=$('comment');t.value=(t.value.trimEnd()?t.value.trimEnd()+' ':'')+w;refreshComment()}
-function appendNumber(k){let t=$('comment');if(k==='⌫'){t.value=Array.from(t.value).slice(0,-1).join('');refreshComment();return}if(k==='空白'){t.value=t.value.trimEnd()+' ';numberLead=false;refreshComment();return}
- if(numberLead){if(t.value&&!/[\s\d.\-]$/.test(t.value))t.value+=' ';numberLead=false}if(/^\d$/.test(k)&&/[本個台階号]$/.test(t.value))t.value+=' ';t.value+=k;refreshComment()}
+function appendNumber(k){let t=$('comment');if(k==='№'&&!numberLead&&/\d+$/.test(t.value)&&!(/№\d+$/.test(t.value))){t.value=t.value.replace(/(\d+)$/,'№$1');refreshComment();return}if(k==='⌫'){t.value=Array.from(t.value).slice(0,-1).join('');refreshComment();return}if(k==='空白'){t.value=t.value.trimEnd()+' ';numberLead=false;refreshComment();return}
+ if(numberLead){if(t.value&&!/[\s\d.\-]$/.test(t.value))t.value+=' ';numberLead=false}if(/^\d$/.test(k)&&/[本個台階号式]$/.test(t.value))t.value+=' ';t.value+=k;refreshComment()}
 function finishTyping(){const t=$('comment');t.blur();setTimeout(()=>{if(edit.open&&inputTab==='text'){showInputTab('defect');refreshComment()}},80)}
 function removeWord(){$('comment').value=$('comment').value.trimEnd().split(/\s+/).slice(0,-1).join(' ');refreshComment()}
 function clearComment(){if($('comment').value&&confirm('不備詳細をクリアしますか？')){$('comment').value='';refreshComment()}}
@@ -769,7 +832,7 @@ function clearComment(){if($('comment').value&&confirm('不備詳細をクリア
 function cancelEdit(){document.activeElement?.blur();draft=null;isNew=false;edit.close();setMode('move')}
 edit.addEventListener('cancel',e=>{e.preventDefault();cancelEdit()});
 function clampComment(i){let p=state.pages?.[i.page]||{w:state.w,h:state.h},s=commentLayout(i,{pageWidth:p.w});i.cx=clamp(i.cx,0,Math.max(0,p.w-s.w));i.cy=clamp(i.cy,0,Math.max(0,p.h-s.h))}
-function saveShapeOnly(){if(!draft)return;if(($('equipment').value.trim()||$('comment').value.trim())&&!confirm('設備名・コメントを空欄にして図形だけを保存しますか？'))return;$('equipment').value='';$('comment').value='';$('equipmentChoice').value='';draft.displayText='';commit(false)}
+function saveShapeOnly(){if(!draft)return;if(($('equipment').value.trim()||$('comment').value.trim())&&!confirm('設備名・コメントを空欄にして図形だけを保存しますか？'))return;$('equipment').value='';$('comment').value='';$('equipmentChoice').value='';draft.displayText='';draft.machine='';draft.defectPrimary='';commit(false)}
 function commit(addPhoto=false){
  if(!draft)return;let equipment=$('equipment').value.trim(),comment=$('comment').value.trim();
  // Empty comments are valid shape-only marks.
@@ -782,7 +845,7 @@ function commit(addPhoto=false){
 function removeItem(){let i=state.items.find(x=>x.id===selected);if(!i)return;if(confirm('この不備と紐づいた写真を削除しますか？')){snapshot();state.items=state.items.filter(x=>x.id!==i.id);setMode('move');render();save()}}
 function photoFor(id){if(photoBusy||!state.items.some(i=>i.id===id))return;planShot=false;photoTarget=id;$('camera').value='';$('camera').click()}
 
-function read(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}$('camera').onchange=async e=>{let f=e.target.files[0],target=photoTarget,wasPlan=planShot;photoTarget=null;planShot=false;if(!f)return;if(wasPlan){try{await setPlan(await read(f));if(menu.open)menu.close()}catch(err){alert('図面読込失敗')}return}let i=state.items.find(x=>x.id===target);if(!i)return;photoBusy=true;try{let image=await read(f);i=state.items.find(x=>x.id===target);if(!i)return;snapshot();i.photos.push({n:state.next++,image});clampComment(i);render();await save()}catch(err){alert('写真の読込に失敗しました。コメントは保存されています。')}finally{photoBusy=false}};let kind;function pick(k){if(!ready){alert('保存データの読込中です。少しお待ちください。');return}kind=k;$('file').accept=k==='import'?'.json':k==='plan'?'.pdf,application/pdf,image/*':'image/*';$('file').value='';$('file').click()}$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(kind==='import'){let raw=JSON.parse(await f.text()),o=checkProject(raw);if(!confirm('「'+(o.state.name||'名称未設定')+'」を別の現場データとして読み込みますか？ 現在の現場は残ります。'))return;if(db&&!(await save()))throw Error('現在の現場を保存できません。先に書出してください。');const date=/^\d{4}-\d{2}-\d{2}$/.test(raw.project?.date||'')?raw.project.date:jstDate();const record=recordFor(makeId(),o.state,o.prefs,date);if(db)await persistRecord(record,true);activateRecord(record)}else{if(kind==='plan'){if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){await pdfImage(f)}else await setPlan(await read(f))}else{let image=await read(f);snapshot();state.custom.push({id:'custom'+Date.now(),name:f.name,image})}}menu.close();render();save()}catch(e){$('status').textContent='読込失敗';alert('読み込みに失敗しました：'+(e.message||e))}};function customSelect(){toolDialog.close();let d=$('customDialog');$('customItems').replaceChildren();for(const c of state.custom){let b=document.createElement('button'),im=document.createElement('img');im.src=c.image;im.alt='';im.style.cssText='width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:7px';b.append(im,document.createTextNode(c.name));b.onclick=()=>{prefs.shape=c.id;setMode('place');d.close();save()};$('customItems').append(b)}if(!state.custom.length)$('customItems').textContent='登録図形はまだありません。';d.showModal()}function checkProject(o){
+function read(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}$('camera').onchange=async e=>{let f=e.target.files[0],target=photoTarget,wasPlan=planShot;photoTarget=null;planShot=false;if(!f)return;if(wasPlan){try{await setPlan(await read(f),f.name||'撮影図面');if(menu.open)menu.close()}catch(err){alert('図面読込失敗')}return}let i=state.items.find(x=>x.id===target);if(!i)return;photoBusy=true;try{let image=await read(f);i=state.items.find(x=>x.id===target);if(!i)return;snapshot();i.photos.push({n:state.next++,image});clampComment(i);render();await save()}catch(err){alert('写真の読込に失敗しました。コメントは保存されています。')}finally{photoBusy=false}};let kind;function pick(k){if(!ready){alert('保存データの読込中です。少しお待ちください。');return}kind=k;$('file').multiple=k==='plan';$('file').accept=k==='import'?'.json':k==='plan'?'.pdf,application/pdf,image/*':'image/*';$('file').value='';$('file').click()}$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(kind==='import'){let raw=JSON.parse(await f.text()),o=checkProject(raw);if(!confirm('「'+(o.state.name||'名称未設定')+'」を別の現場データとして読み込みますか？ 現在の現場は残ります。'))return;if(db&&!(await save()))throw Error('現在の現場を保存できません。先に書出してください。');const date=/^\d{4}-\d{2}-\d{2}$/.test(raw.project?.date||'')?raw.project.date:jstDate();const record=recordFor(makeId(),o.state,o.prefs,date);if(db)await persistRecord(record,true);activateRecord(record)}else{if(kind==='plan'){await importOriginalFiles(Array.from(e.target.files),t=>showStatus(t))}else{let image=await read(f);snapshot();state.custom.push({id:'custom'+Date.now(),name:f.name,image})}}menu.close();render();save()}catch(e){$('status').textContent='読込失敗';alert('読み込みに失敗しました：'+(e.message||e))}};function customSelect(){toolDialog.close();let d=$('customDialog');$('customItems').replaceChildren();for(const c of state.custom){let b=document.createElement('button'),im=document.createElement('img');im.src=c.image;im.alt='';im.style.cssText='width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:7px';b.append(im,document.createTextNode(c.name));b.onclick=()=>{prefs.shape=c.id;setMode('place');d.close();save()};$('customItems').append(b)}if(!state.custom.length)$('customItems').textContent='登録図形はまだありません。';d.showModal()}function checkProject(o){
  const st=o?.state,p=o?.prefs;
  const finite=n=>typeof n==='number'&&Number.isFinite(n);
  const positive=n=>finite(n)&&n>0;
@@ -822,7 +885,56 @@ async function exportData(useShare=false){
  if(menu.open)state.name=$('property').value.trim();normalize();void save();
  await shareProject(recordFor(projectId||makeId(),state,prefs,projectDate||jstDate()),useShare);
 }
-let planShot=false;function planCamera(){if(!ready)return;planShot=true;photoTarget=null;$('camera').value='';$('camera').click()}async function pdfImage(f){$('status').textContent='PDF読込中…';let lib;try{lib=await import('./pdfjs/pdf.min.mjs')}catch(e){throw Error('PDF読込用のpdfjsフォルダがありません。ZIPの中身を全て配置してください。')}lib.GlobalWorkerOptions.workerSrc='./pdfjs/pdf.worker.min.mjs';let doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',cMapPacked:true,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/'}).promise;try{let pages=[];for(let n=1;n<=doc.numPages;n++){$('status').textContent=`PDF読込中 ${n}/${doc.numPages}`;let page=await doc.getPage(n),v=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(3,2400/Math.max(v.width,v.height))}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pages.push({image:c.toDataURL('image/png'),w:1200,h:1200*c.height/c.width,name:f.name+' P'+n});page.cleanup();c.width=c.height=1;}addPages(pages)}finally{await doc.destroy()}}function addPages(pages){normalize();snapshot();state.page=state.pages.length;state.pages.push(...pages);switchPage(state.page)}async function setPlan(image){let im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error('画像形式を確認してください'));im.src=image});if(!im.naturalWidth)throw Error('画像サイズを取得できません');addPages([{image,w:1200,h:1200*im.naturalHeight/im.naturalWidth,name:'画像図面'}])}function outputs(){state.outputs=['drawing','list'].filter(k=>$('out'+k).checked);save()}
+let planShot=false;
+function planCamera(){if(!ready)return;planShot=true;photoTarget=null;$('camera').value='';$('camera').click()}
+function monoPixels(c,ctx){
+ const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){const a=d[i+3]/255,v=Math.round((.299*d[i]+.587*d[i+1]+.114*d[i+2])*a+255*(1-a));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ ctx.putImageData(im,0,0);return c.toDataURL('image/png')
+}
+async function collectPdfPages(f,progress=()=>{}){
+ let lib;try{lib=await import('./pdfjs/pdf.min.mjs')}catch(e){throw Error('PDF読込用のpdfjsフォルダがありません。ZIPの中身を全て配置してください。')}
+ lib.GlobalWorkerOptions.workerSrc='./pdfjs/pdf.worker.min.mjs';
+ const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',cMapPacked:true,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/'}).promise;
+ let pages=[];
+ try{for(let n=1;n<=doc.numPages;n++){
+  progress(n,doc.numPages);let page=await doc.getPage(n),c=document.createElement('canvas');
+  try{let v=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(3,2400/Math.max(v.width,v.height))});c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);const ctx=c.getContext('2d',{willReadFrequently:true});await page.render({canvasContext:ctx,viewport:vp,background:'#fff'}).promise;pages.push({image:monoPixels(c,ctx),w:1200,h:1200*c.height/c.width,name:f.name+' P'+n})}finally{page.cleanup();c.width=c.height=1}
+ }}finally{await doc.destroy()}return pages
+}
+async function collectImagePage(image,name='画像図面'){
+ let im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error('画像形式を確認してください'));im.src=image});if(!im.naturalWidth||!im.naturalHeight)throw Error('画像サイズを取得できません');
+ const ratio=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*ratio));c.height=Math.max(1,Math.round(im.naturalHeight*ratio));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+ try{return {image:monoPixels(c,ctx),w:1200,h:1200*c.height/c.width,name}}finally{c.width=c.height=1}
+}
+async function pdfImage(f){let pages=await collectPdfPages(f,(n,total)=>showStatus('PDF読込中 '+n+'/'+total));addPages(pages)}
+function addPages(pages){normalize();snapshot();state.page=state.pages.length;state.pages.push(...pages);switchPage(state.page)}
+async function setPlan(image,name='画像図面'){addPages([await collectImagePage(image,name)])}
+let originalImportBusy=false;
+async function importOriginalFiles(files,progress=()=>{}){
+ if(originalImportBusy)throw Error('別の図面を読込中です。');if(!ready||!db||!projectId)throw Error('端末保存が利用できません。');
+ if(!Array.isArray(files)||!files.length||files.length>50)throw Error('一度に選べる図面は1〜50件です。');
+ if(files.reduce((n,f)=>n+f.size,0)>180*1024**2)throw Error('一括読込は合計180MBまでです。');
+ originalImportBusy=true;const expectedId=projectId,oldPageCount=state.pages.length;
+ try{
+  const added=[];let payload=0;
+  for(const [n,f] of files.entries()){
+   progress('図面読込中 '+(n+1)+'/'+files.length+'：'+f.name);
+   let next=/\.pdf$/i.test(f.name)||f.type==='application/pdf'?await collectPdfPages(f,(pn,total)=>progress('図面 '+(n+1)+'/'+files.length+'：'+f.name+' '+pn+'/'+total)): /^image\//.test(f.type)?[await collectImagePage(await read(f),f.name)]:throwUnsupported();
+   for(let p of next){payload+=p.image.length;if(payload>200*1024**2)throw Error('図面が大きすぎます。複数回に分けてください。');added.push(p)}
+  }
+  if(!added.length)throw Error('図面ページがありません。');if(projectId!==expectedId||edit.open)throw Error('作業中の現場が変わりました。読み直してください。');
+  progress('端末に図面を保存中…');
+  const next=cloneState(state);next.pages=[...state.pages,...added];next.page=oldPageCount;next.plan=added[0].image;next.w=added[0].w;next.h=added[0].h;
+  // Do not change editable state until the entire batch is valid and persisted.
+  await persistRecord(recordFor(projectId,next,prefs,projectDate||jstDate()));
+  snapshot();state=next;setMode('move');render();fitPlan();showStatus(added.length+'ページ読込・端末保存完了');
+  return added.length
+ }finally{originalImportBusy=false}
+}
+function throwUnsupported(){throw Error('PDF・画像だけを図面として読み込めます。')}
+
+function outputs(){state.outputs=['drawing','list'].filter(k=>$('out'+k).checked);save()}
 let ordered=[],action='print';
 function prepare(a){if(!ready)return;if(!state.pages.length){alert('図面を読み込んでください。');return}
  state.name=$('property').value.trim();state.assignee=$('assignee').value.trim();outputs();
@@ -1140,8 +1252,35 @@ function openFolderBridge(){
  $('shareStatus').textContent='別画面で共有先を選択してください。接続できない場合は社内Wi-Fiと写真保存アプリを確認してください。';
  clearTimeout(bridgeTimer);bridgeTimer=setTimeout(()=>{$('shareStatus').textContent='連携画面から応答がありません。別画面の案内を確認してください。端末データは残っています。'},10000)
 }
+let bridgeBatchBusy=false,bridgeBatchResults=new Map();
+async function processBridgeBatch(m){
+ const source=bridgeWindow,origin=bridgeOrigin,currentToken=bridgeToken,id=m.batchId;
+ const send=(payload)=>{if(source&&!source.closed)source.postMessage({token:currentToken,batchId:id,...payload},origin)};
+ if(typeof id!=='string'||!id||id.length>100)return;
+ if(bridgeBatchResults.has(id)){send(bridgeBatchResults.get(id));return}
+ if(bridgeBatchBusy){send({kind:'drawing-batch-result',ok:false,error:'別の図面を読込中です。'});return}
+ bridgeBatchBusy=true;$('shareCloseBtn').disabled=true;$('openFolderBridge').disabled=true;
+ function progress(message){$('shareStatus').textContent=message;send({kind:'drawing-batch-progress',message})}
+ try{
+  if(!Array.isArray(m.entries)||!m.entries.length||m.entries.length>50)throw Error('読込ファイルを確認してください。');
+  let files=m.entries.map(e=>{if(!e||typeof e.name!=='string'||typeof e.type!=='string'||!(e.data instanceof ArrayBuffer))throw Error('データ形式が不正です。');return new File([e.data],e.name,{type:e.type})});
+  let count;
+  if(files.some(f=>f.type==='application/json')){
+   if(files.length!==1)throw Error('編集用データは1件ずつ読み込んでください。');if(!db||!ready)throw Error('端末保存が利用できません。');
+   const raw=JSON.parse(await files[0].text()),o=checkProject(raw);progress('編集可能な現場を端末保存中…');
+   if(!(await save()))throw Error('現在の現場を保存できません。');const date=/^\d{4}-\d{2}-\d{2}$/.test(raw.project?.date||'')?raw.project.date:jstDate(),record=recordFor(makeId(),o.state,o.prefs,date);await persistRecord(record,true);activateRecord(record);count=record.state.pages.length;
+  }else count=await importOriginalFiles(files,progress);
+  const result={kind:'drawing-batch-result',ok:true,count};bridgeBatchResults.set(id,result);if(bridgeBatchResults.size>30)bridgeBatchResults.delete(bridgeBatchResults.keys().next().value);
+  if(shareDialog.open)shareDialog.close();showStatus(count+'ページ読込完了');send(result)
+ }catch(err){$('shareStatus').textContent='読込失敗：'+err.message;send({kind:'drawing-batch-result',ok:false,error:err.message})}
+ finally{bridgeBatchBusy=false;$('shareCloseBtn').disabled=false;$('openFolderBridge').disabled=false}
+}
+shareDialog.addEventListener('cancel',e=>{if(bridgeBatchBusy)e.preventDefault()});
+
 window.addEventListener('message',async e=>{
  const m=e.data;if(e.source!==bridgeWindow||e.origin!==bridgeOrigin||!m||m.token!==bridgeToken)return;
+ if(m.kind==='drawing-batch'&&shareMode==='read'){await processBridgeBatch(m);return}
+ if(m.kind==='defect-cancel'){if(!bridgeBatchBusy&&shareDialog.open)shareDialog.close();return}
  if(m.kind==='defect-ready'){clearTimeout(bridgeTimer);if(shareMode==='save'&&bridgeFile!==null)bridgeWindow.postMessage({kind:'defect-project',token:bridgeToken,data:bridgeFile},bridgeOrigin);$('shareStatus').textContent='社内画面に接続しました。';}
  if(m.kind==='defect-saved'&&shareMode==='save'&&typeof m.path==='string'){
   $('shareStatus').textContent='共有保存完了：'+m.path;bridgeFile=null;state.savedPath=m.path;if(m.assignee&&!state.assignee)state.assignee=m.assignee;void save();showStatus('共有フォルダ保存完了')
@@ -1159,6 +1298,7 @@ window.addEventListener('message',async e=>{
  }catch(err){$('shareStatus').textContent='図面読込失敗：'+err.message}
 });
 
-render();if('serviceWorker'in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=1210',{updateViaCache:'none'}).catch(()=>{});const equipmentNames=['消火器具','屋内消火栓設備','スプリンクラー設備','水噴霧消火設備','泡消火設備','不活性ガス消火設備','ハロゲン化物消火設備','粉末消火設備','屋外消火栓設備','動力消防ポンプ設備','自動火災報知設備','ガス漏れ火災警報設備','漏電火災警報器','消防機関へ通報する火災報知設備','非常警報器具及び設備','避難器具','誘導灯及び誘導標識','消防用水','排煙設備','連結散水設備','連結送水管','非常コンセント設備','無線通信補助設備','防火戸','防火シャッター','その他（手入力）'];$('equipmentChoice').add(new Option('設備を選択',''));for(const n of equipmentNames)$('equipmentChoice').add(new Option(n,n));const wordLists={device:['消火器','消火栓ホース','感知器','発信機','受信機','表示灯','ベル','誘導灯','防火戸','防火シャッター'],defect:['標識なし','標識破損','機器不良','予備電池不良','圧力不足','外形不良','未警戒','不作動','未設置','耐圧試験要']};
-for(const [key,words] of Object.entries(wordLists)){let div=$(key+'Words');for(const w of words){let b=document.createElement('button');b.type='button';b.textContent=w;b.dataset.keyAction=key==='device'?'deviceWord':'defectWord';b.dataset.keyValue=w;div.append(b)}}
+render();if('serviceWorker'in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=1211',{updateViaCache:'none'}).catch(()=>{});const equipmentNames=[...Object.keys(equipmentMaster),'その他（手入力）'];$('equipmentChoice').add(new Option('設備を選択',''));for(const n of equipmentNames)$('equipmentChoice').add(new Option(n,n));const wordLists={device:['消火器','消火栓ホース','感知器','発信機','受信機','表示灯','ベル','誘導灯','防火戸','防火シャッター'],defect:['標識なし','標識破損','機器不良','予備電池不良','圧力不足','外形不良','未警戒','不作動','未設置','耐圧試験要']};
+for(const name of Object.keys(equipmentMaster))if(!equipmentNames.includes(name)){equipmentNames.push(name);$('equipmentChoice').add(new Option(name,name))}
+$('equipment').oninput=()=>{if(draft){draft.machine='';draft.defectPrimary=''}machineWords()};
 initKeyboard();function showItemPhotos(){$('itemMenu').close();let d=$('itemPhotoList');d.replaceChildren();for(const p of state.items.find(i=>i.id===selected)?.photos||[]){let im=document.createElement('img');im.src=typeof p==='string'?p:p.image||p.data||p.src;im.style.maxWidth='100%';d.append(im)}if(!d.children.length)d.textContent='写真なし';$('itemPhotos').showModal()}</script></html>
