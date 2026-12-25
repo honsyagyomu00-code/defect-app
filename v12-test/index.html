@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json?v=1217"><title>不備報告</title><style>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json?v=1218"><title>不備報告</title><style>
 
 :root{color-scheme:light;--ink:#18324d;--blue:#1266ba;--muted:#5b6a79;--surface:#fff;--line:#cbd5df;--safe-l:max(8px,env(safe-area-inset-left));--safe-r:max(8px,env(safe-area-inset-right));--safe-t:max(6px,env(safe-area-inset-top));--safe-b:max(6px,env(safe-area-inset-bottom));--view-h:100dvh}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -521,7 +521,7 @@ html.keyboard-open #edit[data-input-mode=text] #comment{min-height:45px}
 <dialog id="mergeDialog" class="pcDialog"><div class="pcHead"><h3>プロジェクト統合（PC専用）</h3><button id="mergeClose" onclick="closeMerge()">閉じる</button></div><div class="pcBody"><p class="subtle">複数の現場データを棟ごとにまとめます。元ファイルと端末保存は変更しません。写真番号の重複は振り直します。</p><div class="mergeForm"><label>統合後の物件名<input id="mergeName" maxlength="120" placeholder="例：○○浄化センター"></label><label>点検日<input type="date" id="mergeDate"></label><button onclick="$('mergeInput').click()" id="mergePick">＋ JSONを選ぶ（複数可）</button></div><input id="mergeInput" type="file" accept=".json,application/json" multiple hidden><div id="mergeRows"></div><p id="mergeStatus" role="status"></p><button class="primary" id="mergeCommit" disabled onclick="commitMerge()">別の現場として統合</button></div></dialog>
 <dialog id="buildingDialog" class="pcDialog"><div class="pcHead"><h3>棟・図面の順番</h3><button onclick="buildingDialog.close()">取消</button><button class="primary" id="buildingSave" onclick="saveBuildingOrder()">順番を保存</button></div><div class="pcBody"><p class="subtle">棟全体と棟内の図面を並べ替えできます。図面・不備・写真の対応は保持されます。</p><div id="buildingRows"></div></div></dialog>
 <dialog id="customDialog"><h3>図形登録・登録済み図形</h3><div class="menuGrid" id="customItems"></div><div class="bottom"><button onclick="$('customDialog').close();openMenu();pick('custom')">画像を登録</button><button onclick="$('customDialog').close()">閉じる</button></div></dialog><dialog id="rotateDialog"><div class="menuHead"><h3>図面の回転</h3><button id="rotateClose" onclick="closeRotate()">閉じる</button></div><p id="rotateCurrent" class="subtle"></p><div id="rotateScope" class="rotateChoices"><button class="primary" id="rotateSingle" onclick="chooseRotateScope(false)">単独（このページ）</button><button id="rotateAll" onclick="chooseRotateScope(true)">全体（全ページ）</button></div><div id="rotateAngles" hidden><p id="rotateScopeLabel"></p><div class="rotateAngleGrid"><button class="primary" onclick="applyRotation(90)">右90°</button><button onclick="applyRotation(180)">180°</button><button onclick="applyRotation(270)">左90°<small>（270°）</small></button></div><button id="rotateBack" onclick="resetRotateScope()">範囲選択に戻る</button></div><p id="rotateStatus" role="status" aria-live="polite"></p></dialog><dialog id="pagePicker"><h3>図面一覧</h3><div id="thumbGrid"></div><p><button onclick="$('pagePicker').close()">閉じる</button></p></dialog>
-<dialog id="menu"><div class="menuHead"><h3>作業メニュー <small class="subtle">Ver.12.17</small></h3><button id="menuClose" autofocus onclick="closeMenu()">閉じる</button></div>
+<dialog id="menu"><div class="menuHead"><h3>作業メニュー <small class="subtle">Ver.12.18</small></h3><button id="menuClose" autofocus onclick="closeMenu()">閉じる</button></div>
 <div class="menuBody">
 <section><div class="propertyFields"><div><label for="property">物件名</label><input id="property" placeholder="物件名を入力" inputmode="text" lang="ja" onchange="state.name=this.value;save()"></div><div><label for="assignee">担当</label><input id="assignee" type="text" maxlength="80" placeholder="担当者" onchange="state.assignee=this.value.trim();save()"></div><div><label for="projectDate">点検日</label><input type="date" id="projectDate" onchange="changeProjectDate(this.value)"></div></div>
 <h4>図面の読込</h4><div class="menuGrid"><button onclick="pick('plan')">PDF・画像読込</button><button onclick="scanCamera()">書類スキャン</button><button onclick="planCamera()">カメラ起動</button></div><div class="pcOnly pcTools"><h4>PC編集</h4><div class="menuGrid"><button id="mergeBtn" onclick="showMerge()">プロジェクト統合</button><button onclick="showDefectList()">不備一覧編集</button><button onclick="showBuildingOrder()">棟・図面順</button></div></div></section>
@@ -1100,9 +1100,11 @@ function openRotate(){
  if(rotateBusy||photoBusy||!state.pages?.length)return;
  $('rotateCurrent').textContent='現在 '+(state.page+1)+' / '+state.pages.length+' ページ';
  $('rotateAll').textContent='全体（'+state.pages.length+'ページ）';
- resetRotateScope();$('rotateDialog').showModal()
+ resetRotateScope();
+ if(state.pages.length===1)chooseRotateScope(false);
+ $('rotateDialog').showModal()
 }
-function resetRotateScope(){if(rotateBusy)return;$('rotateScope').hidden=false;$('rotateAngles').hidden=true;$('rotateStatus').textContent='';$('rotateStatus').classList.remove('error')}
+function resetRotateScope(){if(rotateBusy)return;$('rotateBack').hidden=state.pages.length===1;$('rotateScope').hidden=false;$('rotateAngles').hidden=true;$('rotateStatus').textContent='';$('rotateStatus').classList.remove('error')}
 function chooseRotateScope(all){if(rotateBusy)return;rotateAllPages=all;$('rotateScope').hidden=true;$('rotateAngles').hidden=false;$('rotateScopeLabel').textContent=all?'この現場の全 '+state.pages.length+' ページを回転':'現在の '+(state.page+1)+' ページだけを回転';$('rotateStatus').textContent='回転する角度を選択してください。'}
 function closeRotate(){if(!rotateBusy)$('rotateDialog').close()}
 $('rotateDialog').addEventListener('cancel',e=>{if(rotateBusy)e.preventDefault()});
@@ -1430,7 +1432,7 @@ window.addEventListener('message',async e=>{
  }catch(err){$('shareStatus').textContent='図面読込失敗：'+err.message}
 });
 
-render();if('serviceWorker'in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=1217',{updateViaCache:'none'}).catch(()=>{});const equipmentNames=[...Object.keys(equipmentMaster),'その他（手入力）'];$('equipmentChoice').add(new Option('設備を選択',''));for(const n of equipmentNames)$('equipmentChoice').add(new Option(n,n));const wordLists={device:['消火器','消火栓ホース','感知器','発信機','受信機','表示灯','ベル','誘導灯','防火戸','防火シャッター'],defect:['標識なし','標識破損','機器不良','予備電池不良','圧力不足','外形不良','未警戒','不作動','未設置','耐圧試験要']};
+render();if('serviceWorker'in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=1218',{updateViaCache:'none'}).catch(()=>{});const equipmentNames=[...Object.keys(equipmentMaster),'その他（手入力）'];$('equipmentChoice').add(new Option('設備を選択',''));for(const n of equipmentNames)$('equipmentChoice').add(new Option(n,n));const wordLists={device:['消火器','消火栓ホース','感知器','発信機','受信機','表示灯','ベル','誘導灯','防火戸','防火シャッター'],defect:['標識なし','標識破損','機器不良','予備電池不良','圧力不足','外形不良','未警戒','不作動','未設置','耐圧試験要']};
 for(const name of Object.keys(equipmentMaster))if(!equipmentNames.includes(name)){equipmentNames.push(name);$('equipmentChoice').add(new Option(name,name))}
 $('equipment').oninput=()=>{if(draft){draft.machine='';draft.defectPrimary=''}machineWords()};
 initKeyboard();function showItemPhotos(){

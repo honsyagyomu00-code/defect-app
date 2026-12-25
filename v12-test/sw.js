@@ -1,4 +1,4 @@
-const TEST=new URL(self.registration.scope).pathname.includes('/v12-test/');const C=TEST?'defect-test-v1217':'defect-v1217';const SHELL=['./','./index.html','./manifest.json','./pdfjs/pdf.min.mjs','./pdfjs/pdf.worker.min.mjs'];
+const TEST=new URL(self.registration.scope).pathname.includes('/v12-test/');const C=TEST?'defect-test-v1218':'defect-v1218';const SHELL=['./','./index.html','./manifest.json','./pdfjs/pdf.min.mjs','./pdfjs/pdf.worker.min.mjs'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(TEST?/^defect-test-v\d+$/:/^defect-v\d+$/).test(k)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;const manifest=new URL(e.request.url).pathname===new URL('./manifest.json',self.registration.scope).pathname;
